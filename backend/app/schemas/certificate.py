@@ -51,6 +51,11 @@ class CertificateResponse(BaseModel):
     output_format: str
     status: str
     error_message: Optional[str] = None
+    verification_code: Optional[str] = None
+    verification_status: Optional[str] = "valid"
+    revoked_at: Optional[datetime] = None
+    revocation_reason: Optional[str] = None
+    verification_enabled: Optional[bool] = True
     created_at: datetime
     updated_at: datetime
 

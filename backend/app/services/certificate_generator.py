@@ -34,6 +34,10 @@ from app.services.generation import (
     execute_certificate_generation,
     REQUIRED_MAPPINGS,
 )
+from app.services.certificate_verification import (
+    generate_verification_credentials,
+    build_verification_url,
+)
 from app.core.logging import logger
 
 
@@ -105,6 +109,16 @@ async def regenerate_single_certificate(
             cert_id_col: cert.certificate_id,
         }
 
+    # Ensure verification credentials exist
+    if not cert.verification_code or not cert.verification_token_hash:
+        v_code, v_hash = generate_verification_credentials()
+        cert.verification_code = v_code
+        cert.verification_token_hash = v_hash
+        cert.verification_status = "valid"
+        cert.verification_enabled = True
+
+    v_url = build_verification_url(cert.verification_code)
+
     fmt = (cert.output_format or "pdf").lower().lstrip(".")
     job_id = cert.generation_job_id or uuid.uuid4()
     target_path = generate_safe_certificate_path(project_id, job_id, fmt)
@@ -120,6 +134,7 @@ async def regenerate_single_certificate(
             column_mapping=dataset.column_mapping or {},
             output_file_path=target_path,
             output_format=fmt,
+            verification_url=v_url,
         )
         cert.file_path = target_path
         cert.status = "generated"

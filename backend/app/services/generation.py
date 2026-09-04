@@ -17,6 +17,10 @@ from app.services.certificate_storage import (
     generate_safe_certificate_path,
     delete_certificate_file,
 )
+from app.services.certificate_verification import (
+    generate_verification_credentials,
+    build_verification_url,
+)
 from app.core.logging import logger
 
 REQUIRED_MAPPINGS = {"recipient_name", "certificate_id"}
@@ -163,6 +167,9 @@ async def execute_certificate_generation(
         if not cert_id:
             cert_id = f"CERT-{row.row_number:04d}"
 
+        v_code, v_hash = generate_verification_credentials()
+        v_url = build_verification_url(v_code)
+
         try:
             render_certificate(
                 template=template,
@@ -170,6 +177,7 @@ async def execute_certificate_generation(
                 column_mapping=dataset.column_mapping or {},
                 output_file_path=target_path,
                 output_format=fmt,
+                verification_url=v_url,
             )
 
             cert = Certificate(
@@ -184,6 +192,10 @@ async def execute_certificate_generation(
                 file_path=target_path,
                 status="generated",
                 error_message=None,
+                verification_code=v_code,
+                verification_token_hash=v_hash,
+                verification_status="valid",
+                verification_enabled=True,
             )
             session.add(cert)
             success_count += 1
@@ -204,6 +216,10 @@ async def execute_certificate_generation(
                 file_path="",
                 status="failed",
                 error_message=str(exc),
+                verification_code=v_code,
+                verification_token_hash=v_hash,
+                verification_status="valid",
+                verification_enabled=True,
             )
             session.add(cert)
             failed_count += 1

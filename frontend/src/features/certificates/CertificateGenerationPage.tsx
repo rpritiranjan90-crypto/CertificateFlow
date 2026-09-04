@@ -49,6 +49,8 @@ import { GenerationDialog } from './GenerationDialog';
 import { GenerationProgress } from './GenerationProgress';
 import { CertificateList } from './CertificateList';
 import { CertificatePreview } from './CertificatePreview';
+import { CertificateVerificationPanel } from '../verification/CertificateVerificationPanel';
+import { VerificationHistoryModal } from '../verification/VerificationHistoryModal';
 
 export const CertificateGenerationPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -74,6 +76,8 @@ export const CertificateGenerationPage: React.FC = () => {
   // Modal States
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [previewCert, setPreviewCert] = useState<Certificate | null>(null);
+  const [verificationCert, setVerificationCert] = useState<Certificate | null>(null);
+  const [historyCert, setHistoryCert] = useState<Certificate | null>(null);
   const [certToDelete, setCertToDelete] = useState<Certificate | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -430,6 +434,7 @@ export const CertificateGenerationPage: React.FC = () => {
         onPreview={(cert) => setPreviewCert(cert)}
         onDownload={(cert) => handleDownloadSingle(cert)}
         onDelete={(cert) => setCertToDelete(cert)}
+        onVerify={(cert) => setVerificationCert(cert)}
       />
 
       {/* Generation Dialog */}
@@ -448,6 +453,35 @@ export const CertificateGenerationPage: React.FC = () => {
           projectId={projectId}
           certificate={previewCert}
           onClose={() => setPreviewCert(null)}
+        />
+      )}
+
+      {/* Verification Panel */}
+      {projectId && (
+        <CertificateVerificationPanel
+          open={Boolean(verificationCert)}
+          certificate={verificationCert}
+          projectId={projectId}
+          onClose={() => setVerificationCert(null)}
+          onCertificateUpdated={(updated) => {
+            setCertificates((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+            if (verificationCert?.id === updated.id) {
+              setVerificationCert(updated);
+            }
+          }}
+          onOpenHistory={(cert) => {
+            setHistoryCert(cert);
+          }}
+        />
+      )}
+
+      {/* Verification History Modal */}
+      {projectId && (
+        <VerificationHistoryModal
+          open={Boolean(historyCert)}
+          certificate={historyCert}
+          projectId={projectId}
+          onClose={() => setHistoryCert(null)}
         />
       )}
 

@@ -6,6 +6,8 @@ from typing import Dict, Any, Optional, Tuple
 from datetime import datetime
 from dateutil import parser as date_parser
 from PIL import Image, ImageDraw, ImageColor
+import qrcode
+import qrcode.constants
 from reportlab.pdfgen import canvas as pdf_canvas
 from reportlab.lib.utils import ImageReader
 
@@ -79,8 +81,9 @@ def render_certificate(
     column_mapping: Dict[str, str],
     output_file_path: str,
     output_format: str = "pdf",
+    verification_url: Optional[str] = None,
 ) -> Tuple[int, int]:
-    """Renders a personalized certificate from template layout and dataset row data.
+    """Renders a personalized certificate from template layout, dataset row data, and optional QR verification URL.
     
     Returns:
         Tuple[canvas_width, canvas_height]
@@ -110,6 +113,33 @@ def render_certificate(
     # 3. Render Each Field
     for field in fields:
         field_key = getattr(field, "field_key", "")
+        field_type = getattr(field, "field_type", "text")
+        field_x = float(getattr(field, "x", 0.0))
+        field_y = float(getattr(field, "y", 0.0))
+        field_w = float(getattr(field, "width", 0.0) or 150.0)
+        field_h = float(getattr(field, "height", 0.0) or 150.0)
+
+        # Special handling for QR code field
+        if field_key in {"qr_code", "qr"} or field_type in {"qr_code", "qr"}:
+            if verification_url:
+                try:
+                    qr = qrcode.QRCode(
+                        version=None,
+                        error_correction=qrcode.constants.ERROR_CORRECT_H,
+                        box_size=10,
+                        border=2,
+                    )
+                    qr.add_data(verification_url)
+                    qr.make(fit=True)
+                    qr_pil = qr.make_image(fill_color="black", back_color="white").convert("RGBA")
+                    target_w = max(20, int(field_w))
+                    target_h = max(20, int(field_h))
+                    qr_pil = qr_pil.resize((target_w, target_h), Image.Resampling.LANCZOS)
+                    base_image.paste(qr_pil, (int(field_x), int(field_y)), qr_pil)
+                except Exception as qr_exc:
+                    logger.warning(f"Failed to generate and composite QR code: {str(qr_exc)}")
+            continue
+
         default_text = getattr(field, "default_text", "")
         text = resolve_field_text(field_key, default_text, column_mapping, row_data)
 

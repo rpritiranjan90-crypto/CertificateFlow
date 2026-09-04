@@ -1,6 +1,6 @@
 """Certificate SQLAlchemy Database Model."""
 import uuid
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, func
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Boolean, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -47,6 +47,16 @@ class Certificate(Base):
     file_path = Column(String(500), nullable=False)
     status = Column(String(30), default="pending", nullable=False, index=True)  # pending, generating, generated, failed
     error_message = Column(Text, nullable=True)
+
+    # Verification Fields
+    verification_code = Column(String(64), nullable=False, unique=True, index=True)
+    verification_token_hash = Column(String(128), nullable=False, index=True)
+    verification_status = Column(String(30), default="valid", nullable=False, index=True)  # valid, revoked
+    issued_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    revocation_reason = Column(Text, nullable=True)
+    verification_enabled = Column(Boolean, default=True, nullable=False)
+
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     updated_at = Column(
         DateTime(timezone=True),
@@ -62,4 +72,10 @@ class Certificate(Base):
     dataset_row = relationship("DatasetRow", back_populates="certificates")
     generation_job = relationship("GenerationJob", back_populates="certificates")
     email_deliveries = relationship("EmailDelivery", back_populates="certificate")
+    verification_logs = relationship(
+        "CertificateVerificationLog",
+        back_populates="certificate",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 

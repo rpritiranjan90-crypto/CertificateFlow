@@ -36,6 +36,11 @@ export interface Certificate {
   output_format: CertificateFormat;
   status: CertificateStatus;
   error_message?: string | null;
+  verification_code?: string | null;
+  verification_status?: 'valid' | 'revoked' | string;
+  revoked_at?: string | null;
+  revocation_reason?: string | null;
+  verification_enabled?: boolean;
   created_at: string;
   updated_at: string;
 }

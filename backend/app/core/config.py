@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     CERTIFICATE_STORAGE_DIR: str = "./storage/certificates"
     MAX_UPLOAD_SIZE_MB: int = 10
 
+    # Public Verification URL
+    VERIFICATION_BASE_URL: str = "http://localhost:5173/verify"
+
 
 # Singleton settings instance
 settings = Settings()

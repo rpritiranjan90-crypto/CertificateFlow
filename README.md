@@ -152,19 +152,27 @@ npm run dev
 cd backend
 .\venv\Scripts\pytest -v
 ```
-**Tests executed (21 passing suites):**
-- Root health check (`GET /health`)
-- API v1 health check (`GET /api/v1/health`)
-- CORS allowed headers verification
-- Zero-leak logging filter verification (redaction of passwords, tokens, and secrets)
+**Tests executed (49 passing test cases across 14 test suites):**
+- Root health check (`GET /health`) & API v1 health check (`GET /api/v1/health`)
+- CORS allowed headers verification & Zero-leak logging filter (redaction of passwords, tokens, SMTP credentials)
 - Argon2id user registration, duplicate prevention, and password verification
 - HttpOnly refresh token rotation & server-side session revocation on logout
-- Sliding-window rate limiting on sensitive authentication routes
-- Strict cross-user project IDOR/BOLA multi-tenant isolation
-- Project cascade deletion verification
+- Sliding-window rate limiting on sensitive authentication & public verification routes
+- Strict cross-user project IDOR/BOLA multi-tenant isolation & Project cascade deletion
 - Template CRUD lifecycle, field synchronization, and canvas configuration
 - Secure background image upload, MIME & magic bytes verification, format enforcement (PNG, JPEG, WebP)
-- Template security: path traversal protection, oversized dimension rejection (>5000px), and template cross-user IDOR isolation
+- Template security: path traversal protection, oversized dimension rejection (>5000px), template IDOR isolation
+- Dataset ingestion (CSV/XLSX), auto-header detection, column mapping, and field validation
+- Dataset security: extension whitelisting, corrupted file rejection, file size limits, cross-user dataset IDOR
+- Asynchronous high-resolution certificate generation (PNG & PDF) with dynamic field positioning and canvas scaling
+- Certificate security: format validation, cross-user certificate IDOR, cross-project resource mismatch protection
+- SMTP Provider configuration with encrypted credentials and safe masked retrieval
+- Email campaign execution, template variable interpolation, attachment delivery, and error isolation
+- Email delivery security: header injection rejection, invalid email handling, cross-user campaign IDOR
+- Cryptographic certificate verification: SHA-256 token hashing, high-entropy codes (`CF-XXXXXXXXXXXXXXXX`), constant-time hash comparison
+- Public verification portal (`/verify/:code`) with strict data minimization (zero internal DB/user/dataset/credential leakage)
+- QR code rendering engine embedded dynamically into generated certificate artifacts
+- Certificate lifecycle management: active revocation with reason, restoration, and paginated verification audit logs
 
 ---
 
@@ -174,11 +182,11 @@ cd backend
 - [x] **Phase 1: Foundation & Application Shell** *(Completed)*
 - [x] **Phase 2: Authentication & Project Management** *(Completed & Verified)*
 - [x] **Phase 3: Certificate Template & Visual Canvas Designer** *(Completed & Verified)*
-- [ ] **Phase 4: Excel/CSV Ingestion & Validation Engine**
-- [ ] **Phase 5: High-Res Certificate Generation (PNG/PDF/QR)**
-- [ ] **Phase 6: SMTP Email Workflow, Queue & Retries**
-- [ ] **Phase 7: Public QR Verification & Campaign History**
-- [ ] **Phase 8: Security Hardening, Testing & Documentation**
+- [x] **Phase 4: Excel/CSV Ingestion & Validation Engine** *(Completed & Verified)*
+- [x] **Phase 5: High-Res Certificate Generation (PNG/PDF/QR)** *(Completed & Verified)*
+- [x] **Phase 6: SMTP Email Workflow, Queue & Retries** *(Completed & Verified)*
+- [x] **Phase 7: Public QR Verification & Certificate Lifecycle** *(Completed & Verified)*
+- [ ] **Phase 8: Security Hardening, End-to-End Stress Testing & Documentation**
 - [ ] **Phase 9: Optional AI Helpers (Email Draft & Auto-Mapping)**
 
 ---
@@ -188,7 +196,9 @@ cd backend
 - **Argon2id** password hashing (`argon2-cffi`).
 - **HttpOnly, SameSite** cookie refresh token architecture (no long-lived tokens in localStorage).
 - **Active server-side session revocation** on logout.
-- **Authentication rate limiting** to prevent brute force.
+- **Sliding-window rate limiting** on sensitive auth and public verification endpoints.
 - **Strict multi-tenant resource ownership isolation** on all project endpoints (IDOR/BOLA protected).
-- Zero plaintext secrets in version control, logs, or client responses.
-- Safe path construction preventing directory traversal attacks.
+- **Cryptographic Verification**: SHA-256 token hashing with `hmac.compare_digest` constant-time evaluation to prevent timing attacks.
+- **Strict Data Minimization**: Public verification returns only approved public metadata (`certificate_id`, `recipient_name`, `course_name`, `organization_name`, `issue_date`, `status`).
+- **Zero plaintext secrets** in version control, logs, or client responses.
+- **Safe path construction** preventing directory traversal attacks.

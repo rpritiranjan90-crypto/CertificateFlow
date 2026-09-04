@@ -15,6 +15,7 @@ import { ProjectDatasetsPage } from '@/features/datasets/ProjectDatasetsPage';
 import { CertificateGenerationPage } from '@/features/certificates/CertificateGenerationPage';
 import { ProjectEmailCampaignsPage } from '@/features/emailCampaigns/ProjectEmailCampaignsPage';
 import { TemplateDesignerPage } from '@/features/designer/TemplateDesignerPage';
+import { PublicVerificationPage } from '@/features/verification/PublicVerificationPage';
 
 export const App: React.FC = () => {
   return (
@@ -23,6 +24,10 @@ export const App: React.FC = () => {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
+            {/* Public Standalone Verification Routes */}
+            <Route path="/verify" element={<PublicVerificationPage />} />
+            <Route path="/verify/:verificationCode" element={<PublicVerificationPage />} />
+
             {/* Standard App Layout */}
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomePage />} />

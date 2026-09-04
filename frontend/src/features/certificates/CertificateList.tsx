@@ -31,6 +31,8 @@ import ImageIcon from '@mui/icons-material/Image';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+
 import { Certificate } from '../../types/certificate';
 
 interface CertificateListProps {
@@ -47,6 +49,7 @@ interface CertificateListProps {
   onPreview: (cert: Certificate) => void;
   onDownload: (cert: Certificate) => void;
   onDelete: (cert: Certificate) => void;
+  onVerify: (cert: Certificate) => void;
 }
 
 export const CertificateList: React.FC<CertificateListProps> = ({
@@ -63,6 +66,7 @@ export const CertificateList: React.FC<CertificateListProps> = ({
   onPreview,
   onDownload,
   onDelete,
+  onVerify,
 }) => {
   const totalPages = Math.ceil(total / pageSize);
 
@@ -208,6 +212,9 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                 STATUS
               </TableCell>
               <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+                VERIFICATION
+              </TableCell>
+              <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
                 CREATED
               </TableCell>
               <TableCell align="right" sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
@@ -219,14 +226,14 @@ export const CertificateList: React.FC<CertificateListProps> = ({
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6} align="center" sx={{ py: 8, borderColor: '#1E293B' }}>
+                <TableCell colSpan={7} align="center" sx={{ py: 8, borderColor: '#1E293B' }}>
                   <CircularProgress size={36} sx={{ color: '#6366F1', mb: 1 }} />
                   <Typography color="#94A3B8">Loading certificates...</Typography>
                 </TableCell>
               </TableRow>
             ) : certificates.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} align="center" sx={{ py: 8, borderColor: '#1E293B' }}>
+                <TableCell colSpan={7} align="center" sx={{ py: 8, borderColor: '#1E293B' }}>
                   <Typography variant="body1" color="#CBD5E1" fontWeight={600} mb={0.5}>
                     No certificates found
                   </Typography>
@@ -238,6 +245,7 @@ export const CertificateList: React.FC<CertificateListProps> = ({
             ) : (
               certificates.map((cert) => {
                 const isPdf = cert.output_format.toLowerCase() === 'pdf';
+                const isRevoked = cert.verification_status === 'revoked';
 
                 return (
                   <TableRow
@@ -279,6 +287,22 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                       {getStatusChip(cert.status)}
                     </TableCell>
 
+                    {/* Verification Status */}
+                    <TableCell sx={{ borderColor: '#1E293B' }}>
+                      <Chip
+                        label={isRevoked ? 'REVOKED' : 'VALID'}
+                        size="small"
+                        sx={{
+                          height: 22,
+                          fontSize: '0.65rem',
+                          fontWeight: 700,
+                          bgcolor: isRevoked ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                          color: isRevoked ? '#F87171' : '#34D399',
+                          border: `1px solid ${isRevoked ? '#DC2626' : '#059669'}`,
+                        }}
+                      />
+                    </TableCell>
+
                     {/* Date */}
                     <TableCell sx={{ borderColor: '#1E293B', color: '#94A3B8', fontSize: '0.85rem' }}>
                       {new Date(cert.created_at).toLocaleDateString(undefined, {
@@ -293,6 +317,20 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                       <Stack direction="row" spacing={1} justifyContent="flex-end">
                         {cert.status === 'generated' && (
                           <>
+                            <Tooltip title="Verification & Public Page">
+                              <IconButton
+                                size="small"
+                                onClick={() => onVerify(cert)}
+                                sx={{
+                                  color: '#A855F7',
+                                  bgcolor: 'rgba(168, 85, 247, 0.1)',
+                                  '&:hover': { bgcolor: 'rgba(168, 85, 247, 0.2)' },
+                                }}
+                              >
+                                <VerifiedUserIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+
                             <Tooltip title="Preview Certificate">
                               <IconButton
                                 size="small"
