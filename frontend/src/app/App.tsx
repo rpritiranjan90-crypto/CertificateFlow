@@ -12,6 +12,8 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage';
 
 import { ProjectTemplatesPage } from '@/features/templates/ProjectTemplatesPage';
 import { ProjectDatasetsPage } from '@/features/datasets/ProjectDatasetsPage';
+import { CertificateGenerationPage } from '@/features/certificates/CertificateGenerationPage';
+import { ProjectEmailCampaignsPage } from '@/features/emailCampaigns/ProjectEmailCampaignsPage';
 import { TemplateDesignerPage } from '@/features/designer/TemplateDesignerPage';
 
 export const App: React.FC = () => {
@@ -52,7 +54,24 @@ export const App: React.FC = () => {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/projects/:projectId/certificates"
+                element={
+                  <ProtectedRoute>
+                    <CertificateGenerationPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/projects/:projectId/email-campaigns"
+                element={
+                  <ProtectedRoute>
+                    <ProjectEmailCampaignsPage />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
+
 
             {/* Dedicated Full-Screen Canvas Designer */}
             <Route

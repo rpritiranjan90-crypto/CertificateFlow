@@ -52,3 +52,22 @@ class Dataset(Base):
         order_by="DatasetRow.row_number",
         lazy="selectin",
     )
+    certificates = relationship(
+        "Certificate",
+        back_populates="dataset",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    generation_jobs = relationship(
+        "GenerationJob",
+        back_populates="dataset",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    email_campaigns = relationship(
+        "EmailCampaign",
+        back_populates="dataset",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+

@@ -42,3 +42,29 @@ class Project(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    certificates = relationship(
+        "Certificate",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    generation_jobs = relationship(
+        "GenerationJob",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    email_campaigns = relationship(
+        "EmailCampaign",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    email_provider_config = relationship(
+        "EmailProviderConfig",
+        back_populates="project",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+

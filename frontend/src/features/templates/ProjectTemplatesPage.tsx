@@ -31,6 +31,10 @@ import AspectRatioIcon from '@mui/icons-material/AspectRatio';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import StorageIcon from '@mui/icons-material/Storage';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import EmailIcon from '@mui/icons-material/Email';
+
+// ...
 
 import { Template } from '../../types/template';
 import { Project } from '../../types/project';
@@ -165,10 +169,13 @@ export const ProjectTemplatesPage: React.FC = () => {
           value={0}
           onChange={(_e, val) => {
             if (val === 1) navigate(`/projects/${projectId}/datasets`);
+            if (val === 2) navigate(`/projects/${projectId}/certificates`);
+            if (val === 3) navigate(`/projects/${projectId}/email-campaigns`);
           }}
           textColor="inherit"
           TabIndicatorProps={{ sx: { bgcolor: '#6366F1', height: 3, borderRadius: '3px 3px 0 0' } }}
         >
+
           <Tab
             label={
               <Box display="flex" alignItems="center" gap={1}>
@@ -189,6 +196,36 @@ export const ProjectTemplatesPage: React.FC = () => {
               <Box display="flex" alignItems="center" gap={1}>
                 <StorageIcon fontSize="small" />
                 <span>Datasets & Validation</span>
+              </Box>
+            }
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.95rem',
+              color: '#94A3B8',
+              '&.Mui-selected': { color: '#6366F1' },
+            }}
+          />
+          <Tab
+            label={
+              <Box display="flex" alignItems="center" gap={1}>
+                <WorkspacePremiumIcon fontSize="small" />
+                <span>Certificates</span>
+              </Box>
+            }
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.95rem',
+              color: '#94A3B8',
+              '&.Mui-selected': { color: '#6366F1' },
+            }}
+          />
+          <Tab
+            label={
+              <Box display="flex" alignItems="center" gap={1}>
+                <EmailIcon fontSize="small" />
+                <span>Email Campaigns</span>
               </Box>
             }
             sx={{

@@ -7,6 +7,11 @@ from app.models.template import Template
 from app.models.template_field import TemplateField
 from app.models.dataset import Dataset
 from app.models.dataset_row import DatasetRow
+from app.models.generation_job import GenerationJob
+from app.models.certificate import Certificate
+from app.models.email_provider_config import EmailProviderConfig
+from app.models.email_campaign import EmailCampaign
+from app.models.email_delivery import EmailDelivery
 
 __all__ = [
     "Base",
@@ -17,4 +22,10 @@ __all__ = [
     "TemplateField",
     "Dataset",
     "DatasetRow",
+    "GenerationJob",
+    "Certificate",
+    "EmailProviderConfig",
+    "EmailCampaign",
+    "EmailDelivery",
 ]
+

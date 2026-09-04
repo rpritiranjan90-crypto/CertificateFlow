@@ -25,3 +25,6 @@ class DatasetRow(Base):
 
     # Relationships
     dataset = relationship("Dataset", back_populates="rows")
+    certificates = relationship("Certificate", back_populates="dataset_row")
+    email_deliveries = relationship("EmailDelivery", back_populates="dataset_row")
+

@@ -46,3 +46,20 @@ class Template(Base):
         back_populates="template",
         lazy="selectin",
     )
+    certificates = relationship(
+        "Certificate",
+        back_populates="template",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    generation_jobs = relationship(
+        "GenerationJob",
+        back_populates="template",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    email_campaigns = relationship(
+        "EmailCampaign",
+        back_populates="template",
+    )
+
