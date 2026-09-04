@@ -11,6 +11,7 @@ import { RegisterPage } from '@/features/auth/RegisterPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 
 import { ProjectTemplatesPage } from '@/features/templates/ProjectTemplatesPage';
+import { ProjectDatasetsPage } from '@/features/datasets/ProjectDatasetsPage';
 import { TemplateDesignerPage } from '@/features/designer/TemplateDesignerPage';
 
 export const App: React.FC = () => {
@@ -40,6 +41,14 @@ export const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <ProjectTemplatesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/projects/:projectId/datasets"
+                element={
+                  <ProtectedRoute>
+                    <ProjectDatasetsPage />
                   </ProtectedRoute>
                 }
               />

@@ -19,6 +19,8 @@ import {
   DialogContentText,
   DialogActions,
   Tooltip,
+  Tabs,
+  Tab,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DesignServicesIcon from '@mui/icons-material/DesignServices';
@@ -28,6 +30,7 @@ import LayersIcon from '@mui/icons-material/Layers';
 import AspectRatioIcon from '@mui/icons-material/AspectRatio';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import StorageIcon from '@mui/icons-material/Storage';
 
 import { Template } from '../../types/template';
 import { Project } from '../../types/project';
@@ -154,6 +157,49 @@ export const ProjectTemplatesPage: React.FC = () => {
         >
           Back to Projects
         </Button>
+      </Box>
+
+      {/* Project Navigation Tabs */}
+      <Box sx={{ borderBottom: '1px solid #1E293B', mb: 3 }}>
+        <Tabs
+          value={0}
+          onChange={(_e, val) => {
+            if (val === 1) navigate(`/projects/${projectId}/datasets`);
+          }}
+          textColor="inherit"
+          TabIndicatorProps={{ sx: { bgcolor: '#6366F1', height: 3, borderRadius: '3px 3px 0 0' } }}
+        >
+          <Tab
+            label={
+              <Box display="flex" alignItems="center" gap={1}>
+                <LayersIcon fontSize="small" />
+                <span>Templates</span>
+              </Box>
+            }
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.95rem',
+              color: '#94A3B8',
+              '&.Mui-selected': { color: '#6366F1' },
+            }}
+          />
+          <Tab
+            label={
+              <Box display="flex" alignItems="center" gap={1}>
+                <StorageIcon fontSize="small" />
+                <span>Datasets & Validation</span>
+              </Box>
+            }
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.95rem',
+              color: '#94A3B8',
+              '&.Mui-selected': { color: '#6366F1' },
+            }}
+          />
+        </Tabs>
       </Box>
 
       {/* Page Header */}

@@ -41,3 +41,8 @@ class Template(Base):
         order_by="TemplateField.z_index",
         lazy="selectin",
     )
+    datasets = relationship(
+        "Dataset",
+        back_populates="template",
+        lazy="selectin",
+    )

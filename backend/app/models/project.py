@@ -36,3 +36,9 @@ class Project(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    datasets = relationship(
+        "Dataset",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
