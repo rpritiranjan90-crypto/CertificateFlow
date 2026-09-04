@@ -152,11 +152,19 @@ npm run dev
 cd backend
 .\venv\Scripts\pytest -v
 ```
-**Tests executed:**
+**Tests executed (21 passing suites):**
 - Root health check (`GET /health`)
 - API v1 health check (`GET /api/v1/health`)
 - CORS allowed headers verification
 - Zero-leak logging filter verification (redaction of passwords, tokens, and secrets)
+- Argon2id user registration, duplicate prevention, and password verification
+- HttpOnly refresh token rotation & server-side session revocation on logout
+- Sliding-window rate limiting on sensitive authentication routes
+- Strict cross-user project IDOR/BOLA multi-tenant isolation
+- Project cascade deletion verification
+- Template CRUD lifecycle, field synchronization, and canvas configuration
+- Secure background image upload, MIME & magic bytes verification, format enforcement (PNG, JPEG, WebP)
+- Template security: path traversal protection, oversized dimension rejection (>5000px), and template cross-user IDOR isolation
 
 ---
 
@@ -165,7 +173,7 @@ cd backend
 - [x] **Phase 0: Planning & Guardrails** *(Completed)*
 - [x] **Phase 1: Foundation & Application Shell** *(Completed)*
 - [x] **Phase 2: Authentication & Project Management** *(Completed & Verified)*
-- [ ] **Phase 3: Certificate Template & Visual Canvas Designer**
+- [x] **Phase 3: Certificate Template & Visual Canvas Designer** *(Completed & Verified)*
 - [ ] **Phase 4: Excel/CSV Ingestion & Validation Engine**
 - [ ] **Phase 5: High-Res Certificate Generation (PNG/PDF/QR)**
 - [ ] **Phase 6: SMTP Email Workflow, Queue & Retries**

@@ -30,3 +30,9 @@ class Project(Base):
 
     # Relationships
     user = relationship("User", back_populates="projects")
+    templates = relationship(
+        "Template",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

@@ -88,6 +88,7 @@ Thumbs.db
 desktop.ini
 
 # Local Application Storage (Generated certs & user uploads)
+backend/storage/
 storage/uploads/*
 storage/certificates/*
 !storage/uploads/.gitkeep

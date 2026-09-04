@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthContext';
 import { Project, ProjectListResponse } from '@/types/project';
 import { fetchApi } from '@/services/api';
@@ -17,6 +18,7 @@ import {
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -295,7 +297,7 @@ export const DashboardPage: React.FC = () => {
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                   <button
-                    onClick={() => alert(`Opening project '${project.name}'. Step 1 Template Upload is scheduled for Phase 3.`)}
+                    onClick={() => navigate(`/projects/${project.id}/templates`)}
                     className="flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-brand-primary/20 hover:bg-brand-primary text-indigo-300 hover:text-white text-xs font-semibold border border-brand-primary/40 transition-all"
                   >
                     <span>Open</span>

@@ -10,6 +10,9 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 
+import { ProjectTemplatesPage } from '@/features/templates/ProjectTemplatesPage';
+import { TemplateDesignerPage } from '@/features/designer/TemplateDesignerPage';
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider theme={theme}>
@@ -17,6 +20,7 @@ export const App: React.FC = () => {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
+            {/* Standard App Layout */}
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
@@ -31,10 +35,28 @@ export const App: React.FC = () => {
                   </ProtectedRoute>
                 }
               />
-
-              {/* Fallback */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route
+                path="/projects/:projectId/templates"
+                element={
+                  <ProtectedRoute>
+                    <ProjectTemplatesPage />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
+
+            {/* Dedicated Full-Screen Canvas Designer */}
+            <Route
+              path="/projects/:projectId/templates/:templateId"
+              element={
+                <ProtectedRoute>
+                  <TemplateDesignerPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>

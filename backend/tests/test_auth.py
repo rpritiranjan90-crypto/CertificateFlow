@@ -204,12 +204,13 @@ async def test_auth_rate_limiting_triggered():
     
     req = MockRequest()
     
+    unique_key = f"test_limit_{uuid.uuid4().hex}"
     # Trigger limit of 3 requests within 60 seconds
     for _ in range(3):
-        await check_rate_limit(req, max_requests=3, window_seconds=60, action_key="test_limit", force_in_tests=True)
+        await check_rate_limit(req, max_requests=3, window_seconds=60, action_key=unique_key, force_in_tests=True)
         
     # 4th request must raise HTTP 429
     with pytest.raises(Exception) as exc_info:
-        await check_rate_limit(req, max_requests=3, window_seconds=60, action_key="test_limit", force_in_tests=True)
+        await check_rate_limit(req, max_requests=3, window_seconds=60, action_key=unique_key, force_in_tests=True)
     assert "429" in str(exc_info.value)
 
