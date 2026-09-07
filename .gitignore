@@ -102,3 +102,6 @@ storage/**/*
 # Logs
 logs/
 *.log
+# Production environment secrets
+.env.production
+.env.production.*

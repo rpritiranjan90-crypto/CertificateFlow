@@ -1,37 +1,44 @@
+
 # ==============================================================================
-# CertificateFlow - Frontend Production Container (Multi-Stage Build)
+# CertificateFlow - Production Frontend Dockerfile
 # ==============================================================================
 
-# --- Stage 1: Build Frontend Assets ---
+# ------------------------------------------------------------------------------
+# Build stage
+# ------------------------------------------------------------------------------
 FROM node:20-alpine AS build
 
 WORKDIR /app
 
-# Copy package descriptors and install dependencies
-COPY package*.json ./
+# Copy frontend package descriptors from the project-root build context
+COPY frontend/package*.json ./
+
+# Install exact dependencies from package-lock.json
 RUN npm ci
 
-# Copy source code and build production bundle
-COPY . .
+# Copy frontend source code
+COPY frontend/ ./
+
+# Build production React application
 RUN npm run build
 
-# --- Stage 2: Production Nginx Runtime ---
+
+# ------------------------------------------------------------------------------
+# Production stage
+# ------------------------------------------------------------------------------
 FROM nginx:1.27-alpine AS production
 
-# Remove default nginx website
+# Remove default Nginx static files
 RUN rm -rf /usr/share/nginx/html/*
 
-# Copy compiled static assets from build stage
+# Copy production frontend bundle
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Copy custom Nginx reverse proxy configuration
-COPY ../docker/nginx/nginx.conf /etc/nginx/conf.d/default.conf
+# Copy custom Nginx reverse-proxy configuration
+COPY docker/nginx/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Expose HTTP port
+# Expose HTTP
 EXPOSE 80
 
-# Container Liveness Healthcheck
-HEALTHCHECK --interval=20s --timeout=5s --start-period=5s --retries=3 \
-    CMD wget --quiet --tries=1 --spider http://localhost/ || exit 1
-
+# Nginx runs in foreground
 CMD ["nginx", "-g", "daemon off;"]
