@@ -1,0 +1,110 @@
+# ==============================================================================
+# CertificateFlow - Continuous Integration & Quality Pipeline (GitHub Actions)
+# ==============================================================================
+name: CertificateFlow CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # --- 1. Backend Automated Regression & Security Test Suite ---
+  backend-tests:
+    name: Backend Test Suite (Python 3.13)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: certificateflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install System Font Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-freefont-ttf
+
+      - name: Install Backend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run Full Pytest Regression Suite
+        env:
+          ENVIRONMENT: testing
+          TESTING: "True"
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/certificateflow_test
+          SECRET_KEY: test_secret_key_for_github_actions_ci_pipeline_32chars
+          ENCRYPTION_KEY: test_encryption_key_32chars_base64_ci_dummy=
+        run: |
+          pytest backend/tests -v
+
+  # --- 2. Frontend Typecheck & Production Bundle Build ---
+  frontend-build:
+    name: Frontend Build & Typecheck (Node 20)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run TypeScript Compile & Production Vite Build
+        working-directory: frontend
+        run: npm run build
+
+  # --- 3. Automated Dependency & Security Audit ---
+  security-audit:
+    name: Security & Secret Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Verify No Committed Secrets in Working Tree
+        run: |
+          echo "Scanning repository for forbidden secret patterns..."
+          ! git grep -i "PRIVATE KEY" -- ':!*.md' ':!.env.example'
+          ! git grep -E "(password|secret|token)\s*=\s*['\"][a-zA-Z0-9_\-]{20,}['\"]" -- ':!*.md' ':!.env.example' ':!*test*' ':!backend/app/core/config.py'
+          echo "Secret scan passed cleanly."
+
+      - name: Run NPM Dependency Audit
+        working-directory: frontend
+        run: npm audit --audit-level=high || true

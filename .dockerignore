@@ -1,0 +1,37 @@
+# Git and IDE
+.git/
+.gitignore
+.idea/
+.vscode/
+*.swp
+
+# Python and Tests
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+venv/
+.venv/
+
+# Node and Frontend
+node_modules/
+dist/
+npm-debug.log*
+
+# Environment and Secrets
+.env
+.env.*
+!.env.example
+
+# Local storage and temporary files
+storage/uploads/*
+storage/certificates/*
+storage/generated/*
+!storage/uploads/.gitkeep
+!storage/certificates/.gitkeep
+!storage/generated/.gitkeep
+logs/
+*.log

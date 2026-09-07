@@ -1,7 +1,7 @@
 # Security Policy & Safe Development Standards (`SECURITY.md`)
 
 **Project Name:** CertificateFlow
-**Version:** 1.0.0 (Phase 9 Hardened)
+**Version:** 1.0.0 (Phase 10 Release)
 **Date:** September 2026
 **Core Principle:** Security is an integrated architecture requirement, not a post-launch checklist.
 
@@ -22,6 +22,7 @@
 | **Timing Attacks on Verification** | Attackers measuring response times to brute-force verification tokens. | Cryptographic constant-time comparison via `hmac.compare_digest()` on SHA-256 token hashes. |
 | **Information & Stack Leakage** | Database errors or unhandled exceptions leaking table structures or disk paths. | **Centralized Exception Handlers**: Map all unhandled and database errors to clean generic JSON errors with a correlation `X-Request-ID`; zero internal traces or credentials exposed. |
 | **CORS & Clickjacking** | Malicious origins querying authenticated endpoints or embedding the app in an iframe. | Explicit origin whitelist in CORS middleware (disallowing `*` with credentials); `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and restrictive `Content-Security-Policy`. |
+| **Container & Supply Chain** | Root container breakout or untracked development secrets in production images. | Non-root container execution (`appuser` UID 10001); multi-stage builds; strict `.dockerignore`; automated GitHub Actions CI testing and secret auditing. |
 
 ---
 
@@ -57,7 +58,7 @@ The following headers are automatically injected into all HTTP responses via [`b
 - `X-Frame-Options: DENY`
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: geolocation=(), camera=(), microphone=()`
-- `Content-Security-Policy: default-src 'self'; ...`
+- `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' ws: wss:;`
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` (enabled in production HTTPS)
 
 ---
@@ -76,6 +77,6 @@ During startup in [`backend/app/core/startup.py`](file:///c:/Users/rprit/Documen
 
 ## 5. Security Audit Scope & Status
 
-This application has undergone an **Application-Level Security Hardening Review** covering all API endpoints, auth lifecycle, data pipelines, file handling, cryptographic verification, logging, and error masking.
+This application has undergone an **Application-Level Security Hardening Review** covering all API endpoints, auth lifecycle, data pipelines, file handling, cryptographic verification, logging, containerization, and error masking.
 
 Automated security and IDOR test suites are continuously executed in `backend/tests/test_*_security.py` with 100% pass rates.

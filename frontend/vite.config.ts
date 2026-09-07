@@ -24,4 +24,17 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-mui': ['@mui/material', '@emotion/react', '@emotion/styled', '@mui/icons-material'],
+          'vendor-fabric': ['fabric'],
+          'vendor-icons': ['lucide-react'],
+        },
+      },
+    },
+  },
 });
