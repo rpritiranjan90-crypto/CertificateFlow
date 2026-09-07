@@ -17,13 +17,15 @@ import { ProjectEmailCampaignsPage } from '@/features/emailCampaigns/ProjectEmai
 import { ProjectAnalyticsPage } from '@/features/analytics/ProjectAnalyticsPage';
 import { TemplateDesignerPage } from '@/features/designer/TemplateDesignerPage';
 import { PublicVerificationPage } from '@/features/verification/PublicVerificationPage';
+import { ErrorBoundary } from '@/components/system/ErrorBoundary';
 
 export const App: React.FC = () => {
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <AuthProvider>
-        <BrowserRouter>
+    <ErrorBoundary>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <AuthProvider>
+          <BrowserRouter>
           <Routes>
             {/* Public Standalone Verification Routes */}
             <Route path="/verify" element={<PublicVerificationPage />} />
@@ -103,6 +105,7 @@ export const App: React.FC = () => {
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>
+    </ErrorBoundary>
   );
 };
 

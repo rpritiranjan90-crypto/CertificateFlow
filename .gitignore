@@ -87,12 +87,17 @@ ehthumbs.db
 Thumbs.db
 desktop.ini
 
-# Local Application Storage (Generated certs & user uploads)
+# Local Application Storage (Generated certs, uploads & artifacts)
 backend/storage/
-storage/uploads/*
-storage/certificates/*
+storage/*
+storage/**/*
+!storage/.gitkeep
+!storage/uploads/
 !storage/uploads/.gitkeep
+!storage/certificates/
 !storage/certificates/.gitkeep
+!storage/generated/
+!storage/generated/.gitkeep
 
 # Logs
 logs/

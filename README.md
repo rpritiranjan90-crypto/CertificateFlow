@@ -171,12 +171,19 @@ cd backend
 - Email delivery security: header injection rejection, invalid email handling, cross-user campaign IDOR
 - Cryptographic certificate verification: SHA-256 token hashing, high-entropy codes (`CF-XXXXXXXXXXXXXXXX`), constant-time hash comparison
 - Public verification portal (`/verify/:code`) with strict data minimization (zero internal DB/user/dataset/credential leakage)
-- QR code rendering engine embedded dynamically into generated certificate artifacts
+- Dynamic QR code rendering engine embedded dynamically into generated certificate artifacts
 - Certificate lifecycle management: active revocation with reason, restoration, and paginated verification audit logs
 - Comprehensive operational dashboard (`/dashboard`) with real-time KPI metrics, time-series volume trends, and system-wide activity feeds
 - Project-scoped analytics (`/projects/:projectId/analytics`) with delivery rates, verification ratios, and status breakdown charts
 - Zero-dependency lightweight SVG chart suite (Area Trend Charts, Status Breakdown Donuts, Metric Progress Bars)
-- Streaming CSV report exports (Certificates, Email Deliveries, Verification Logs) with date-range filters and CSV formula injection defense (`=`, `+`, `-`, `@`, `\t`, `\r` prefix neutralization)
+- Streaming CSV report exports (Certificates, Email Deliveries, Verification Logs) with date-range filters and CSV formula injection defense
+- Production configuration validation with fail-fast startup checks for production secrets and CORS rules
+- Request ID correlation middleware (`X-Request-ID`) with execution timing across all requests
+- Security response headers suite (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP`, `HSTS`)
+- Centralized exception handling masking internal stack traces, SQL queries, and database errors
+- Liveness (`/api/v1/health/live`) and Readiness (`/api/v1/health/ready`) probes with non-leaking diagnostics
+- Frontend React Error Boundary with safe state recovery and normalized status-specific API error handling
+- Operations runbook ([`docs/OPERATIONS.md`](file:///c:/Users/rprit/Documents/MINOR%20PROJECT%202/docs/OPERATIONS.md)) and deployment checklist ([`docs/PRODUCTION_CHECKLIST.md`](file:///c:/Users/rprit/Documents/MINOR%20PROJECT%202/docs/PRODUCTION_CHECKLIST.md))
 
 ---
 
@@ -191,20 +198,22 @@ cd backend
 - [x] **Phase 6: SMTP Email Workflow, Queue & Retries** *(Completed & Verified)*
 - [x] **Phase 7: Public QR Verification & Certificate Lifecycle** *(Completed & Verified)*
 - [x] **Phase 8: Analytics, Operational Dashboard & CSV Reporting** *(Completed & Verified)*
-- [ ] **Phase 9: Optional AI Helpers (Email Draft & Auto-Mapping)**
+- [x] **Phase 9: Production Hardening, Reliability & Security** *(Completed & Verified)*
 
 ---
 
 ## 🔒 Security Principles
 
 - **Argon2id** password hashing (`argon2-cffi`).
-- **HttpOnly, SameSite** cookie refresh token architecture (no long-lived tokens in localStorage).
+- **HttpOnly, SameSite, Secure** cookie refresh token architecture (no long-lived tokens in localStorage).
 - **Active server-side session revocation** on logout.
-- **Sliding-window rate limiting** on sensitive auth and public verification endpoints.
+- **Sliding-window rate limiting** with `Retry-After` headers on auth and sensitive endpoints.
 - **Strict multi-tenant resource ownership isolation** on all project and report export endpoints (IDOR/BOLA protected).
 - **Cryptographic Verification**: SHA-256 token hashing with `hmac.compare_digest` constant-time evaluation to prevent timing attacks.
 - **Strict Data Minimization**: Public verification and CSV report exports return only approved safe operational fields; zero internal storage paths, user secrets, password hashes, or SMTP credentials are ever leaked.
 - **CSV Formula Injection Sanitization**: All user-supplied string cells beginning with `=`, `+`, `-`, `@`, `\t`, `\r` are prefixed with `'` to prevent Excel/Calc command execution.
-- **Date-Range Query Bounds Protection**: Time-series and reporting queries validate that date ranges do not exceed 366 days and start dates precede end dates to prevent DoS via unbounded queries.
-- **Zero plaintext secrets** in version control, logs, or client responses.
+- **Centralized Exception Handlers**: Map all unhandled exceptions and database errors to structured JSON errors with a correlation `X-Request-ID`; zero internal traces or credentials exposed.
+- **Request ID Tracing**: Injects and correlates `X-Request-ID` across all backend responses and structured log entries.
+- **Security Response Headers**: Enforces `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
+- **Startup Guardrails**: Fails fast in production if `SECRET_KEY` or `ENCRYPTION_KEY` are default/missing, `DEBUG=True`, or CORS is open to wildcards with credentials.
 - **Safe path construction** preventing directory traversal attacks.

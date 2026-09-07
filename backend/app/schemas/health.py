@@ -4,9 +4,21 @@ from pydantic import BaseModel, Field
 
 
 class ServiceHealth(BaseModel):
-    status: str = Field(..., description="Service connection status (connected/disconnected)")
+    status: str = Field(..., description="Service connection status (connected/disconnected/ready/unwritable)")
     latency_ms: Optional[float] = Field(None, description="Response latency in milliseconds")
     error: Optional[str] = Field(None, description="Error message if disconnected")
+
+
+class LivenessResponse(BaseModel):
+    status: str = Field("alive", description="Process liveness indicator")
+    timestamp: str = Field(..., description="ISO 8601 UTC timestamp")
+
+
+class ReadinessResponse(BaseModel):
+    status: str = Field(..., description="Overall readiness status ('ready' or 'not_ready')")
+    database: ServiceHealth = Field(..., description="PostgreSQL database readiness")
+    storage: ServiceHealth = Field(..., description="Local storage writeability readiness")
+    timestamp: str = Field(..., description="ISO 8601 UTC timestamp")
 
 
 class HealthResponse(BaseModel):

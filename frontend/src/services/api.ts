@@ -1,7 +1,7 @@
-/** Central API Client Service. */
+/** Central API Client Service with hardened resilience and error normalization. */
 let inMemoryAccessToken: string | null = null;
 
-export const setAccessToken = (token: string | null) => {
+export const setAccessToken = (token: string | null): void => {
   inMemoryAccessToken = token;
 };
 
@@ -27,14 +27,25 @@ export async function fetchApi<T = any>(
     (headers as Record<string, string>)['Authorization'] = `Bearer ${inMemoryAccessToken}`;
   }
 
-  const response = await fetch(endpoint, {
-    ...customOptions,
-    headers,
-    credentials: 'include', // Includes HttpOnly cookies (refresh_token)
-  });
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      ...customOptions,
+      headers,
+      credentials: 'include', // Includes HttpOnly cookies (refresh_token)
+    });
+  } catch (netErr: any) {
+    throw new Error('Network connection error. Please check your connection and try again.');
+  }
 
   // Handle 401 Unauthorized by attempting a token refresh
-  if (response.status === 401 && retryOn401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/register')) {
+  if (
+    response.status === 401 &&
+    retryOn401 &&
+    !endpoint.includes('/auth/login') &&
+    !endpoint.includes('/auth/register') &&
+    !endpoint.includes('/auth/refresh')
+  ) {
     try {
       const refreshRes = await fetch('/api/v1/auth/refresh', {
         method: 'POST',
@@ -59,9 +70,30 @@ export async function fetchApi<T = any>(
     let errorDetail = 'An unexpected error occurred.';
     try {
       const errorJson = await response.json();
-      errorDetail = errorJson.detail || errorJson.message || errorDetail;
+      if (errorJson.error && errorJson.error.message) {
+        errorDetail = errorJson.error.message;
+      } else if (typeof errorJson.detail === 'string') {
+        errorDetail = errorJson.detail;
+      } else if (Array.isArray(errorJson.detail) && errorJson.detail.length > 0) {
+        const firstErr = errorJson.detail[0];
+        errorDetail = firstErr.msg || firstErr.message || 'Validation error.';
+      } else if (errorJson.message) {
+        errorDetail = errorJson.message;
+      }
     } catch {
-      errorDetail = response.statusText || errorDetail;
+      if (response.status === 403) {
+        errorDetail = 'Access denied. You do not have permission to view or modify this resource.';
+      } else if (response.status === 404) {
+        errorDetail = 'The requested resource was not found.';
+      } else if (response.status === 409) {
+        errorDetail = 'A conflicting resource already exists.';
+      } else if (response.status === 429) {
+        errorDetail = 'Too many requests. Please wait a moment before trying again.';
+      } else if (response.status >= 500) {
+        errorDetail = 'A server error occurred. Please try again later.';
+      } else {
+        errorDetail = response.statusText || errorDetail;
+      }
     }
     throw new Error(errorDetail);
   }

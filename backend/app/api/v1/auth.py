@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import jwt
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import (
     hash_password,
@@ -88,9 +89,10 @@ async def register(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        samesite="lax",
-        secure=False,  # Set True in HTTPS production
-        max_age=7 * 24 * 3600,
+        samesite=settings.COOKIE_SAMESITE,
+        secure=settings.COOKIE_SECURE if settings.ENVIRONMENT.lower() == "production" else False,
+        domain=settings.COOKIE_DOMAIN,
+        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
         path="/api/v1/auth",
     )
 
@@ -135,7 +137,7 @@ async def login(
 
     # 3. Create Refresh Session & Tokens
     jti = str(uuid.uuid4())
-    refresh_expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    refresh_expires_at = datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     session = RefreshSession(
         user_id=user.id,
         jti=jti,
@@ -154,9 +156,10 @@ async def login(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        samesite="lax",
-        secure=False,
-        max_age=7 * 24 * 3600,
+        samesite=settings.COOKIE_SAMESITE,
+        secure=settings.COOKIE_SECURE if settings.ENVIRONMENT.lower() == "production" else False,
+        domain=settings.COOKIE_DOMAIN,
+        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
         path="/api/v1/auth",
     )
 

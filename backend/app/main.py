@@ -1,21 +1,33 @@
 """FastAPI Main Application Entrypoint."""
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
 from app.core.logging import setup_logging, logger
+from app.core.startup import validate_environment
+from app.core.middleware import RequestIdMiddleware, SecurityHeadersMiddleware
+from app.core.exception_handlers import (
+    validation_exception_handler,
+    http_exception_handler,
+    sqlalchemy_exception_handler,
+    generic_exception_handler,
+)
 from app.api.v1.router import api_router
 from app.api.v1.health import get_health
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Application startup and shutdown event handler."""
-    setup_logging(log_level="DEBUG" if settings.DEBUG else "INFO")
-    logger.info(f"Starting {settings.APP_NAME} in {settings.ENVIRONMENT} mode...")
+    """Application startup and shutdown event handler with environment validation."""
+    setup_logging(log_level=settings.LOG_LEVEL)
+    logger.info(f"Validating startup environment for {settings.APP_NAME} ({settings.ENVIRONMENT})...")
+    validate_environment()
+    logger.info(f"Starting {settings.APP_NAME} in {settings.ENVIRONMENT} mode [debug={settings.DEBUG}]...")
     yield
     logger.info(f"Shutting down {settings.APP_NAME}...")
 
@@ -30,14 +42,27 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS Middleware (Safely restricted to frontend origins)
+# 1. Attach Request ID Middleware (Outer-most for timing & correlation)
+app.add_middleware(RequestIdMiddleware)
+
+# 2. Attach Security Headers Middleware
+app.add_middleware(SecurityHeadersMiddleware)
+
+# 3. Attach CORS Middleware (Restricted to configured origins)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
-    allow_headers=["*"],
+    allow_credentials=settings.CORS_ALLOW_CREDENTIALS,
+    allow_methods=settings.CORS_ALLOWED_METHODS,
+    allow_headers=settings.CORS_ALLOWED_HEADERS,
 )
+
+# 4. Register Centralized Exception Handlers
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+app.add_exception_handler(SQLAlchemyError, sqlalchemy_exception_handler)
+app.add_exception_handler(Exception, generic_exception_handler)
+
 
 # Root-level health endpoint (Alias for /api/v1/health)
 @app.get(
@@ -52,19 +77,3 @@ async def root_health():
 
 # Mount v1 API Router
 app.include_router(api_router, prefix=settings.API_V1_STR)
-
-
-# Global Exception Handler
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-    logger.error(f"Unhandled server error on {request.method} {request.url.path}: {str(exc)}", exc_info=True)
-    return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={
-            "success": False,
-            "error": {
-                "code": "INTERNAL_SERVER_ERROR",
-                "message": "An unexpected error occurred. Please try again later.",
-            },
-        },
-    )
