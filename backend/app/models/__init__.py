@@ -13,6 +13,7 @@ from app.models.email_provider_config import EmailProviderConfig
 from app.models.email_campaign import EmailCampaign
 from app.models.email_delivery import EmailDelivery
 from app.models.certificate_verification_log import CertificateVerificationLog
+from app.models.activity_log import ActivityLog
 
 __all__ = [
     "Base",
@@ -29,5 +30,7 @@ __all__ = [
     "EmailCampaign",
     "EmailDelivery",
     "CertificateVerificationLog",
+    "ActivityLog",
 ]
+
 

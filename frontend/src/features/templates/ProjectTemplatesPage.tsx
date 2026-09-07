@@ -33,6 +33,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import StorageIcon from '@mui/icons-material/Storage';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import EmailIcon from '@mui/icons-material/Email';
+import AnalyticsIcon from '@mui/icons-material/BarChart';
 
 // ...
 
@@ -171,6 +172,7 @@ export const ProjectTemplatesPage: React.FC = () => {
             if (val === 1) navigate(`/projects/${projectId}/datasets`);
             if (val === 2) navigate(`/projects/${projectId}/certificates`);
             if (val === 3) navigate(`/projects/${projectId}/email-campaigns`);
+            if (val === 4) navigate(`/projects/${projectId}/analytics`);
           }}
           textColor="inherit"
           TabIndicatorProps={{ sx: { bgcolor: '#6366F1', height: 3, borderRadius: '3px 3px 0 0' } }}
@@ -226,6 +228,21 @@ export const ProjectTemplatesPage: React.FC = () => {
               <Box display="flex" alignItems="center" gap={1}>
                 <EmailIcon fontSize="small" />
                 <span>Email Campaigns</span>
+              </Box>
+            }
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              fontSize: '0.95rem',
+              color: '#94A3B8',
+              '&.Mui-selected': { color: '#6366F1' },
+            }}
+          />
+          <Tab
+            label={
+              <Box display="flex" alignItems="center" gap={1}>
+                <AnalyticsIcon fontSize="small" />
+                <span>Analytics</span>
               </Box>
             }
             sx={{

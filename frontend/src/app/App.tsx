@@ -14,6 +14,7 @@ import { ProjectTemplatesPage } from '@/features/templates/ProjectTemplatesPage'
 import { ProjectDatasetsPage } from '@/features/datasets/ProjectDatasetsPage';
 import { CertificateGenerationPage } from '@/features/certificates/CertificateGenerationPage';
 import { ProjectEmailCampaignsPage } from '@/features/emailCampaigns/ProjectEmailCampaignsPage';
+import { ProjectAnalyticsPage } from '@/features/analytics/ProjectAnalyticsPage';
 import { TemplateDesignerPage } from '@/features/designer/TemplateDesignerPage';
 import { PublicVerificationPage } from '@/features/verification/PublicVerificationPage';
 
@@ -72,6 +73,14 @@ export const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <ProjectEmailCampaignsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/projects/:projectId/analytics"
+                element={
+                  <ProtectedRoute>
+                    <ProjectAnalyticsPage />
                   </ProtectedRoute>
                 }
               />

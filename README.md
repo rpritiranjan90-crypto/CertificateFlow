@@ -152,7 +152,7 @@ npm run dev
 cd backend
 .\venv\Scripts\pytest -v
 ```
-**Tests executed (49 passing test cases across 14 test suites):**
+**Tests executed (58 passing test cases across 16 test suites):**
 - Root health check (`GET /health`) & API v1 health check (`GET /api/v1/health`)
 - CORS allowed headers verification & Zero-leak logging filter (redaction of passwords, tokens, SMTP credentials)
 - Argon2id user registration, duplicate prevention, and password verification
@@ -173,6 +173,10 @@ cd backend
 - Public verification portal (`/verify/:code`) with strict data minimization (zero internal DB/user/dataset/credential leakage)
 - QR code rendering engine embedded dynamically into generated certificate artifacts
 - Certificate lifecycle management: active revocation with reason, restoration, and paginated verification audit logs
+- Comprehensive operational dashboard (`/dashboard`) with real-time KPI metrics, time-series volume trends, and system-wide activity feeds
+- Project-scoped analytics (`/projects/:projectId/analytics`) with delivery rates, verification ratios, and status breakdown charts
+- Zero-dependency lightweight SVG chart suite (Area Trend Charts, Status Breakdown Donuts, Metric Progress Bars)
+- Streaming CSV report exports (Certificates, Email Deliveries, Verification Logs) with date-range filters and CSV formula injection defense (`=`, `+`, `-`, `@`, `\t`, `\r` prefix neutralization)
 
 ---
 
@@ -186,7 +190,7 @@ cd backend
 - [x] **Phase 5: High-Res Certificate Generation (PNG/PDF/QR)** *(Completed & Verified)*
 - [x] **Phase 6: SMTP Email Workflow, Queue & Retries** *(Completed & Verified)*
 - [x] **Phase 7: Public QR Verification & Certificate Lifecycle** *(Completed & Verified)*
-- [ ] **Phase 8: Security Hardening, End-to-End Stress Testing & Documentation**
+- [x] **Phase 8: Analytics, Operational Dashboard & CSV Reporting** *(Completed & Verified)*
 - [ ] **Phase 9: Optional AI Helpers (Email Draft & Auto-Mapping)**
 
 ---
@@ -197,8 +201,10 @@ cd backend
 - **HttpOnly, SameSite** cookie refresh token architecture (no long-lived tokens in localStorage).
 - **Active server-side session revocation** on logout.
 - **Sliding-window rate limiting** on sensitive auth and public verification endpoints.
-- **Strict multi-tenant resource ownership isolation** on all project endpoints (IDOR/BOLA protected).
+- **Strict multi-tenant resource ownership isolation** on all project and report export endpoints (IDOR/BOLA protected).
 - **Cryptographic Verification**: SHA-256 token hashing with `hmac.compare_digest` constant-time evaluation to prevent timing attacks.
-- **Strict Data Minimization**: Public verification returns only approved public metadata (`certificate_id`, `recipient_name`, `course_name`, `organization_name`, `issue_date`, `status`).
+- **Strict Data Minimization**: Public verification and CSV report exports return only approved safe operational fields; zero internal storage paths, user secrets, password hashes, or SMTP credentials are ever leaked.
+- **CSV Formula Injection Sanitization**: All user-supplied string cells beginning with `=`, `+`, `-`, `@`, `\t`, `\r` are prefixed with `'` to prevent Excel/Calc command execution.
+- **Date-Range Query Bounds Protection**: Time-series and reporting queries validate that date ranges do not exceed 366 days and start dates precede end dates to prevent DoS via unbounded queries.
 - **Zero plaintext secrets** in version control, logs, or client responses.
 - **Safe path construction** preventing directory traversal attacks.

@@ -153,6 +153,12 @@ export const ProjectEmailCampaignsPage: React.FC = () => {
           <span className="py-3 text-sm font-bold text-blue-600 border-b-2 border-blue-600">
             Email Campaigns
           </span>
+          <Link
+            to={`/projects/${projectId}/analytics`}
+            className="py-3 text-sm font-semibold text-slate-500 hover:text-slate-800 transition"
+          >
+            Analytics
+          </Link>
         </div>
       </header>
 

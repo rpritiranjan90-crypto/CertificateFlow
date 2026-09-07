@@ -15,6 +15,7 @@ from app.models.dataset_row import DatasetRow
 from app.models.dataset import Dataset
 from app.models.template import Template
 from app.models.certificate_verification_log import CertificateVerificationLog
+from app.models.activity_log import ActivityLog
 from app.schemas.verification import (
     PublicCertificateData,
     PublicVerificationResponse,
@@ -256,6 +257,17 @@ async def revoke_certificate(
     cert.revoked_at = datetime.now(timezone.utc)
     cert.revocation_reason = (reason or "Revoked by project administrator").strip()
 
+    act = ActivityLog(
+        project_id=project_id,
+        user_id=user_id,
+        action="CERTIFICATE_REVOKED",
+        entity_type="certificate",
+        entity_id=certificate_id,
+        description=f"Certificate {cert.certificate_id} for {cert.recipient_name} was revoked: {cert.revocation_reason}",
+        activity_metadata={"reason": cert.revocation_reason},
+    )
+    session.add(act)
+
     await session.commit()
     await session.refresh(cert)
     return cert
@@ -285,6 +297,17 @@ async def restore_certificate(
     cert.verification_status = "valid"
     cert.revoked_at = None
     cert.revocation_reason = None
+
+    act = ActivityLog(
+        project_id=project_id,
+        user_id=user_id,
+        action="CERTIFICATE_RESTORED",
+        entity_type="certificate",
+        entity_id=certificate_id,
+        description=f"Certificate {cert.certificate_id} for {cert.recipient_name} was restored to valid state",
+        activity_metadata={},
+    )
+    session.add(act)
 
     await session.commit()
     await session.refresh(cert)
