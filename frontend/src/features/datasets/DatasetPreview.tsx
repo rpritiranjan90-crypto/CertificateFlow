@@ -10,17 +10,15 @@ import {
   TableRow,
   Paper,
   CircularProgress,
-  Chip,
   IconButton,
   Tooltip,
 } from '@mui/material';
 import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 
 import { DatasetPreviewResponse } from '../../types/dataset';
 import { previewDataset } from '../../services/datasetService';
+import { CFBadge } from '../../components/ui/CFBadge';
 
 interface DatasetPreviewProps {
   projectId: string;
@@ -57,15 +55,15 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
   if (loading && !data) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" py={8} flexDirection="column" gap={1.5}>
-        <CircularProgress size={36} sx={{ color: '#6366F1' }} />
-        <Typography variant="body2" color="#94A3B8">Loading spreadsheet data...</Typography>
+        <CircularProgress size={36} sx={{ color: 'var(--cf-accent-primary)' }} />
+        <Typography variant="body2" color="var(--cf-text-muted)">Loading spreadsheet data...</Typography>
       </Box>
     );
   }
 
   if (error) {
     return (
-      <Box p={3} bgcolor="rgba(239, 68, 68, 0.1)" borderRadius={2} border="1px solid #7F1D1D" color="#FCA5A5">
+      <Box p={3} bgcolor="rgba(239, 68, 68, 0.1)" borderRadius="10px" border="1px solid rgba(239, 68, 68, 0.3)" color="#FCA5A5">
         <Typography variant="body2">{error}</Typography>
       </Box>
     );
@@ -73,7 +71,7 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
 
   if (!data || data.rows.length === 0) {
     return (
-      <Box p={4} textAlign="center" color="#64748B">
+      <Box p={4} textAlign="center" color="var(--cf-text-muted)">
         <Typography variant="body2">No rows available in this dataset.</Typography>
       </Box>
     );
@@ -89,20 +87,12 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
           <Typography variant="subtitle2" fontWeight={700} color="white">
             Spreadsheet Data Preview
           </Typography>
-          <Chip
-            label={`${data.total_rows} Total Rows`}
-            size="small"
-            sx={{ bgcolor: '#1E293B', color: '#94A3B8', fontWeight: 600, fontSize: '0.75rem' }}
-          />
-          <Chip
-            label={`${data.column_count} Columns`}
-            size="small"
-            sx={{ bgcolor: '#1E293B', color: '#38BDF8', fontWeight: 600, fontSize: '0.75rem' }}
-          />
+          <CFBadge variant="neutral" label={`${data.total_rows.toLocaleString()} Rows`} />
+          <CFBadge variant="info" label={`${data.column_count} Columns`} />
         </Box>
 
         <Box display="flex" alignItems="center" gap={1}>
-          <Typography variant="caption" color="#94A3B8">
+          <Typography variant="caption" color="var(--cf-text-muted)">
             Showing rows {page * limit + 1}–{Math.min((page + 1) * limit, data.total_rows)} of {data.total_rows}
           </Typography>
 
@@ -110,7 +100,14 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
             size="small"
             disabled={page === 0 || loading}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
-            sx={{ color: '#94A3B8', border: '1px solid #334155', '&:disabled': { opacity: 0.3 } }}
+            sx={{
+              color: 'var(--cf-text-muted)',
+              border: '1px solid var(--cf-border)',
+              borderRadius: '8px',
+              bgcolor: 'rgba(255,255,255,0.02)',
+              '&:disabled': { opacity: 0.3 },
+              '&:hover': { bgcolor: 'rgba(255,255,255,0.06)' },
+            }}
           >
             <NavigateBeforeIcon fontSize="small" />
           </IconButton>
@@ -123,7 +120,14 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
             size="small"
             disabled={page >= totalPages - 1 || loading}
             onClick={() => setPage((p) => p + 1)}
-            sx={{ color: '#94A3B8', border: '1px solid #334155', '&:disabled': { opacity: 0.3 } }}
+            sx={{
+              color: 'var(--cf-text-muted)',
+              border: '1px solid var(--cf-border)',
+              borderRadius: '8px',
+              bgcolor: 'rgba(255,255,255,0.02)',
+              '&:disabled': { opacity: 0.3 },
+              '&:hover': { bgcolor: 'rgba(255,255,255,0.06)' },
+            }}
           >
             <NavigateNextIcon fontSize="small" />
           </IconButton>
@@ -134,10 +138,10 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
       <TableContainer
         component={Paper}
         sx={{
-          bgcolor: '#0F172A',
+          bgcolor: 'rgba(16, 19, 26, 0.7)',
           backgroundImage: 'none',
-          borderRadius: 2,
-          border: '1px solid #1E293B',
+          borderRadius: '12px',
+          border: '1px solid var(--cf-border)',
           maxHeight: 480,
           overflowX: 'auto',
         }}
@@ -147,11 +151,11 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
             <TableRow>
               <TableCell
                 sx={{
-                  bgcolor: '#131C2E',
-                  color: '#64748B',
+                  bgcolor: 'rgba(8, 9, 13, 0.95)',
+                  color: 'var(--cf-text-muted)',
                   fontWeight: 700,
                   fontSize: '0.75rem',
-                  borderBottom: '1px solid #334155',
+                  borderBottom: '1px solid var(--cf-border)',
                   width: 60,
                   textAlign: 'center',
                 }}
@@ -160,12 +164,12 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
               </TableCell>
               <TableCell
                 sx={{
-                  bgcolor: '#131C2E',
-                  color: '#64748B',
+                  bgcolor: 'rgba(8, 9, 13, 0.95)',
+                  color: 'var(--cf-text-muted)',
                   fontWeight: 700,
                   fontSize: '0.75rem',
-                  borderBottom: '1px solid #334155',
-                  width: 80,
+                  borderBottom: '1px solid var(--cf-border)',
+                  width: 90,
                 }}
               >
                 Status
@@ -174,11 +178,11 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
                 <TableCell
                   key={col}
                   sx={{
-                    bgcolor: '#131C2E',
+                    bgcolor: 'rgba(8, 9, 13, 0.95)',
                     color: '#E2E8F0',
                     fontWeight: 700,
                     fontSize: '0.75rem',
-                    borderBottom: '1px solid #334155',
+                    borderBottom: '1px solid var(--cf-border)',
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -196,21 +200,21 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
                 <TableRow
                   key={row.row_number}
                   sx={{
-                    '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' },
+                    '&:hover': { bgcolor: 'rgba(255,255,255,0.03)' },
                     bgcolor: isInvalid ? 'rgba(239, 68, 68, 0.04)' : 'inherit',
                   }}
                 >
                   <TableCell
                     sx={{
-                      color: '#64748B',
+                      color: 'var(--cf-text-muted)',
                       fontSize: '0.75rem',
-                      borderBottom: '1px solid #1E293B',
+                      borderBottom: '1px solid var(--cf-border)',
                       textAlign: 'center',
                     }}
                   >
                     {row.row_number}
                   </TableCell>
-                  <TableCell sx={{ borderBottom: '1px solid #1E293B' }}>
+                  <TableCell sx={{ borderBottom: '1px solid var(--cf-border)' }}>
                     {isInvalid ? (
                       <Tooltip
                         title={
@@ -223,34 +227,14 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
                           </Box>
                         }
                       >
-                        <Chip
-                          icon={<ErrorOutlineIcon sx={{ fontSize: '14px !important', color: '#EF4444 !important' }} />}
-                          label="Error"
-                          size="small"
-                          sx={{
-                            bgcolor: 'rgba(239, 68, 68, 0.15)',
-                            color: '#FCA5A5',
-                            fontSize: '0.65rem',
-                            fontWeight: 700,
-                            height: 20,
-                          }}
-                        />
+                        <div>
+                          <CFBadge variant="danger" size="sm" dot label="Error" />
+                        </div>
                       </Tooltip>
                     ) : isValid ? (
-                      <Chip
-                        icon={<CheckCircleOutlineIcon sx={{ fontSize: '14px !important', color: '#34D399 !important' }} />}
-                        label="Valid"
-                        size="small"
-                        sx={{
-                          bgcolor: 'rgba(16, 185, 129, 0.15)',
-                          color: '#34D399',
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          height: 20,
-                        }}
-                      />
+                      <CFBadge variant="success" size="sm" dot label="Valid" />
                     ) : (
-                      <Typography variant="caption" color="#64748B">
+                      <Typography variant="caption" color="var(--cf-text-muted)">
                         Pending
                       </Typography>
                     )}
@@ -263,7 +247,7 @@ export const DatasetPreview: React.FC<DatasetPreviewProps> = ({
                         sx={{
                           color: val ? '#CBD5E1' : '#475569',
                           fontSize: '0.75rem',
-                          borderBottom: '1px solid #1E293B',
+                          borderBottom: '1px solid var(--cf-border)',
                           maxWidth: 240,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',

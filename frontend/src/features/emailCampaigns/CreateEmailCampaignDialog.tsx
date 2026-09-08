@@ -8,7 +8,10 @@ import {
   previewEmailCampaign,
   getEmailColumnSuggestions,
 } from '../../services/emailCampaignService';
+import { CFModal } from '@/components/ui/CFModal';
+import { CFButton } from '@/components/ui/CFButton';
 import { EmailComposer } from './EmailComposer';
+import { AlertTriangle, ArrowRight, ArrowLeft, Send } from 'lucide-react';
 
 interface DatasetSummary {
   id: string;
@@ -163,29 +166,46 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 border border-slate-100 my-8">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">Create Email Campaign</h2>
-            <p className="text-sm text-slate-500">
-              Step {step} of 3: {step === 1 ? 'Dataset & Recipients' : step === 2 ? 'Compose Message' : 'Preview & Launch'}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition"
-          >
-            ✕
-          </button>
+    <CFModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Create Email Campaign"
+      subtitle={`Step ${step} of 3: ${
+        step === 1 ? 'Dataset & Recipients' : step === 2 ? 'Compose Message' : 'Preview & Launch'
+      }`}
+      maxWidth="xl"
+    >
+      <div className="space-y-6">
+        {/* Step Indicator Pills */}
+        <div className="flex items-center space-x-2">
+          {[
+            { num: 1, label: 'Recipients' },
+            { num: 2, label: 'Composer' },
+            { num: 3, label: 'Preview & Confirm' },
+          ].map((s) => (
+            <div
+              key={s.num}
+              className={`flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-semibold ${
+                step === s.num
+                  ? 'bg-brand-primary text-white shadow-sm shadow-brand-primary/30'
+                  : step > s.num
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-surface-elevated/60 text-slate-400 border border-surface-border'
+              }`}
+            >
+              <span className="w-4 h-4 rounded-full bg-black/30 flex items-center justify-center text-[10px]">
+                {s.num}
+              </span>
+              <span>{s.label}</span>
+            </div>
+          ))}
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl">
-            {error}
+          <div className="p-3.5 rounded-cf-md bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-center space-x-2.5">
+            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
@@ -193,8 +213,8 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
         {step === 1 && (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
-                Campaign Name <span className="text-rose-500">*</span>
+              <label className="block text-xs font-semibold uppercase text-slate-400 mb-1.5">
+                Campaign Name <span className="text-rose-400">*</span>
               </label>
               <input
                 type="text"
@@ -202,25 +222,25 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
                 placeholder="e.g. Annual Graduation 2026 Distribution"
                 value={campaignName}
                 onChange={(e) => setCampaignName(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-surface-elevated/70 border border-surface-border rounded-cf-md text-sm text-white placeholder-slate-500 focus:border-brand-primary focus:outline-none transition-colors"
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
-                  Recipient Dataset <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold uppercase text-slate-400 mb-1.5">
+                  Recipient Dataset <span className="text-rose-400">*</span>
                 </label>
                 <select
                   value={selectedDatasetId}
                   onChange={(e) => setSelectedDatasetId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  className="w-full px-3.5 py-2.5 bg-surface-elevated/70 border border-surface-border rounded-cf-md text-sm text-white focus:border-brand-primary focus:outline-none transition-colors"
                 >
                   {validatedDatasets.length === 0 ? (
                     <option value="">No validated datasets found</option>
                   ) : (
                     validatedDatasets.map((d) => (
-                      <option key={d.id} value={d.id}>
+                      <option key={d.id} value={d.id} className="bg-slate-900 text-white">
                         {d.name} ({d.row_count} rows)
                       </option>
                     ))
@@ -229,17 +249,17 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
+                <label className="block text-xs font-semibold uppercase text-slate-400 mb-1.5">
                   Certificate Template
                 </label>
                 <select
                   value={selectedTemplateId}
                   onChange={(e) => setSelectedTemplateId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  className="w-full px-3.5 py-2.5 bg-surface-elevated/70 border border-surface-border rounded-cf-md text-sm text-white focus:border-brand-primary focus:outline-none transition-colors"
                 >
-                  <option value="">All Project Certificates</option>
+                  <option value="" className="bg-slate-900 text-white">All Project Certificates</option>
                   {templates.map((t) => (
-                    <option key={t.id} value={t.id}>
+                    <option key={t.id} value={t.id} className="bg-slate-900 text-white">
                       {t.name}
                     </option>
                   ))}
@@ -248,35 +268,36 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
-                Recipient Email Column <span className="text-rose-500">*</span>
+              <label className="block text-xs font-semibold uppercase text-slate-400 mb-1.5">
+                Recipient Email Column <span className="text-rose-400">*</span>
               </label>
               <select
                 value={emailColumn}
                 onChange={(e) => setEmailColumn(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                className="w-full px-3.5 py-2.5 bg-surface-elevated/70 border border-surface-border rounded-cf-md text-sm text-white focus:border-brand-primary focus:outline-none transition-colors"
               >
                 {emailHeaders.map((h) => (
-                  <option key={h} value={h}>
+                  <option key={h} value={h} className="bg-slate-900 text-white">
                     {h}
                   </option>
                 ))}
               </select>
               <p className="text-xs text-slate-400 mt-1">
-                This column will provide the destination email address for each recipient row.
+                This spreadsheet header will provide the destination email address for each recipient row.
               </p>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-              <button
+            <div className="flex justify-end gap-3 pt-4 border-t border-surface-border">
+              <CFButton
                 type="button"
+                variant="ghost"
                 onClick={onClose}
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition"
               >
                 Cancel
-              </button>
-              <button
+              </CFButton>
+              <CFButton
                 type="button"
+                variant="primary"
                 onClick={() => {
                   if (!campaignName.trim() || !selectedDatasetId || !emailColumn) {
                     setError('Please fill in all required fields.');
@@ -285,10 +306,10 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
                   setError(null);
                   setStep(2);
                 }}
-                className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition"
+                icon={<ArrowRight className="w-4 h-4" />}
               >
-                Next: Compose Message →
-              </button>
+                Next: Compose Message
+              </CFButton>
             </div>
           </div>
         )}
@@ -306,25 +327,26 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
                 setBodyHtml(h);
                 setBodyText(t || '');
               }}
-
             />
 
-            <div className="flex justify-between items-center pt-4 border-t border-slate-100">
-              <button
+            <div className="flex justify-between items-center pt-4 border-t border-surface-border">
+              <CFButton
                 type="button"
+                variant="ghost"
                 onClick={() => setStep(1)}
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition"
+                icon={<ArrowLeft className="w-4 h-4" />}
               >
-                ← Back
-              </button>
-              <button
+                Back
+              </CFButton>
+              <CFButton
                 type="button"
+                variant="primary"
                 onClick={handleNextToPreview}
-                disabled={loading}
-                className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition disabled:opacity-50"
+                loading={loading}
+                icon={<ArrowRight className="w-4 h-4" />}
               >
-                {loading ? 'Generating Preview...' : 'Next: Preview & Review →'}
-              </button>
+                Next: Preview & Review
+              </CFButton>
             </div>
           </div>
         )}
@@ -332,51 +354,53 @@ export const CreateEmailCampaignDialog: React.FC<CreateEmailCampaignDialogProps>
         {/* STEP 3: Preview & Confirm */}
         {step === 3 && previewData && (
           <div className="space-y-4">
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm space-y-2">
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500 font-medium">To Sample Recipient:</span>
-                <span className="font-semibold text-slate-900">{previewData.recipient_email} ({previewData.recipient_name})</span>
+            <div className="bg-surface-elevated/80 p-4 rounded-cf-md border border-surface-border text-xs space-y-2.5">
+              <div className="flex justify-between border-b border-surface-border pb-2">
+                <span className="text-slate-400 font-medium">To Sample Recipient:</span>
+                <span className="font-semibold text-white">{previewData.recipient_email} ({previewData.recipient_name})</span>
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500 font-medium">Rendered Subject:</span>
-                <span className="font-semibold text-slate-900">{previewData.subject}</span>
+              <div className="flex justify-between border-b border-surface-border pb-2">
+                <span className="text-slate-400 font-medium">Rendered Subject:</span>
+                <span className="font-semibold text-white">{previewData.subject}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 font-medium">Attachment:</span>
-                <span className="font-mono text-xs text-blue-600 font-semibold">{previewData.attachment_filename || 'Certificate attachment'}</span>
+                <span className="text-slate-400 font-medium">Attachment:</span>
+                <span className="font-mono text-cyan-300 font-semibold">{previewData.attachment_filename || 'Certificate attachment'}</span>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
+              <label className="block text-xs font-semibold uppercase text-slate-400 mb-1.5">
                 Sample Email Body Preview
               </label>
               <div
-                className="prose prose-sm max-w-none text-slate-800 bg-white p-4 rounded-xl border border-slate-200 max-h-60 overflow-y-auto"
+                className="prose prose-sm max-w-none text-slate-200 bg-surface-elevated/50 p-4 rounded-cf-md border border-surface-border max-h-60 overflow-y-auto"
                 dangerouslySetInnerHTML={{ __html: previewData.body_html }}
               />
             </div>
 
-            <div className="flex justify-between items-center pt-4 border-t border-slate-100">
-              <button
+            <div className="flex justify-between items-center pt-4 border-t border-surface-border">
+              <CFButton
                 type="button"
+                variant="ghost"
                 onClick={() => setStep(2)}
-                className="px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition"
+                icon={<ArrowLeft className="w-4 h-4" />}
               >
-                ← Back to Edit
-              </button>
-              <button
+                Back to Edit
+              </CFButton>
+              <CFButton
                 type="button"
+                variant="primary"
                 onClick={handleCreate}
-                disabled={loading}
-                className="px-6 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition disabled:opacity-50"
+                loading={loading}
+                icon={<Send className="w-4 h-4" />}
               >
-                {loading ? 'Creating Campaign...' : 'Create Campaign Draft'}
-              </button>
+                Create Campaign Draft
+              </CFButton>
             </div>
           </div>
         )}
       </div>
-    </div>
+    </CFModal>
   );
 };

@@ -1,42 +1,29 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   Box,
   Typography,
-  Button,
   Grid,
-  Card,
-  CardContent,
-  CardActions,
-  Chip,
   IconButton,
   CircularProgress,
   Alert,
-  Breadcrumbs,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
   Tooltip,
   Tabs,
   Tab,
   Drawer,
   Stack,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Button,
 } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import TableViewIcon from '@mui/icons-material/TableView';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import LayersIcon from '@mui/icons-material/Layers';
-import StorageIcon from '@mui/icons-material/Storage';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import EmailIcon from '@mui/icons-material/Email';
-import AnalyticsIcon from '@mui/icons-material/BarChart';
 import CloseIcon from '@mui/icons-material/Close';
-
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
 import RuleIcon from '@mui/icons-material/Rule';
 import ViewListIcon from '@mui/icons-material/ViewList';
@@ -53,6 +40,12 @@ import {
   deleteDataset,
 } from '../../services/datasetService';
 
+import { ProjectTabBar } from '../../components/layout/ProjectTabBar';
+import { CFCard } from '../../components/ui/CFCard';
+import { CFButton } from '../../components/ui/CFButton';
+import { CFBadge } from '../../components/ui/CFBadge';
+import { CFEmptyState } from '../../components/ui/CFEmptyState';
+import { CFSkeleton } from '../../components/ui/CFSkeleton';
 import { UploadDatasetDialog } from './UploadDatasetDialog';
 import { DatasetPreview } from './DatasetPreview';
 import { ColumnMapping } from './ColumnMapping';
@@ -60,7 +53,6 @@ import { ValidationResults } from './ValidationResults';
 
 export const ProjectDatasetsPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
-  const navigate = useNavigate();
 
   const [project, setProject] = useState<Project | null>(null);
   const [datasets, setDatasets] = useState<Dataset[]>([]);
@@ -147,145 +139,30 @@ export const ProjectDatasetsPage: React.FC = () => {
     }
   };
 
-  const getStatusColor = (status: DatasetStatus) => {
+  const getStatusBadge = (status: DatasetStatus) => {
     switch (status) {
       case 'validated':
-        return { bg: 'rgba(16, 185, 129, 0.15)', text: '#34D399', border: '#059669', label: 'VALIDATED' };
+        return <CFBadge variant="success" dot label="Validated" />;
       case 'error':
-        return { bg: 'rgba(239, 68, 68, 0.15)', text: '#F87171', border: '#DC2626', label: 'ERRORS FOUND' };
+        return <CFBadge variant="danger" dot label="Errors Detected" />;
       case 'mapped':
-        return { bg: 'rgba(59, 130, 246, 0.15)', text: '#60A5FA', border: '#2563EB', label: 'MAPPED' };
+        return <CFBadge variant="info" label="Mapped" />;
       case 'uploaded':
       default:
-        return { bg: 'rgba(245, 158, 11, 0.15)', text: '#FBBF24', border: '#D97706', label: 'UPLOADED' };
+        return <CFBadge variant="warning" label="Uploaded" />;
     }
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#0B0F19', color: '#F1F5F9', py: 4, px: { xs: 2, sm: 4, md: 6 } }}>
-      {/* Breadcrumb Navigation */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
-        <Breadcrumbs
-          separator={<NavigateNextIcon fontSize="small" sx={{ color: '#475569' }} />}
-          aria-label="breadcrumb"
-        >
-          <Link
-            to="/dashboard"
-            style={{ color: '#94A3B8', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-          >
-            Dashboard
-          </Link>
-          <Typography color="#CBD5E1" fontWeight={500}>
-            {project?.name || 'Project'}
-          </Typography>
-          <Typography color="#6366F1" fontWeight={600}>
-            Datasets
-          </Typography>
-        </Breadcrumbs>
-
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate('/dashboard')}
-          sx={{
-            color: '#94A3B8',
-            textTransform: 'none',
-            '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.05)' },
-          }}
-        >
-          Back to Projects
-        </Button>
-      </Box>
-
-      {/* Project Navigation Tabs */}
-      <Box sx={{ borderBottom: '1px solid #1E293B', mb: 3 }}>
-        <Tabs
-          value={1}
-          onChange={(_e, val) => {
-            if (val === 0) navigate(`/projects/${projectId}/templates`);
-            if (val === 2) navigate(`/projects/${projectId}/certificates`);
-            if (val === 3) navigate(`/projects/${projectId}/email-campaigns`);
-            if (val === 4) navigate(`/projects/${projectId}/analytics`);
-          }}
-          textColor="inherit"
-          TabIndicatorProps={{ sx: { bgcolor: '#6366F1', height: 3, borderRadius: '3px 3px 0 0' } }}
-        >
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <LayersIcon fontSize="small" />
-                <span>Templates</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <StorageIcon fontSize="small" />
-                <span>Datasets & Validation</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <WorkspacePremiumIcon fontSize="small" />
-                <span>Certificates</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <EmailIcon fontSize="small" />
-                <span>Email Campaigns</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <AnalyticsIcon fontSize="small" />
-                <span>Analytics</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-        </Tabs>
-      </Box>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'var(--cf-bg)', color: 'var(--cf-text-primary)', py: 4, px: { xs: 2, sm: 4, md: 6 } }}>
+      {/* Tab Navigation */}
+      {projectId && (
+        <ProjectTabBar
+          projectId={projectId}
+          currentTab="datasets"
+          projectName={project?.name}
+        />
+      )}
 
       {/* Page Header */}
       <Box
@@ -296,45 +173,44 @@ export const ProjectDatasetsPage: React.FC = () => {
         gap={2}
         mb={4}
         pb={3}
-        sx={{ borderBottom: '1px solid #1E293B' }}
+        sx={{ borderBottom: '1px solid var(--cf-border)' }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ color: 'white', letterSpacing: '-0.02em' }}>
-            Recipient Datasets
-          </Typography>
-          <Typography variant="body1" color="#94A3B8" mt={0.5}>
-            Upload spreadsheets (CSV/XLSX), map columns to certificate fields, and validate data for{' '}
+          <Box display="flex" alignItems="center" gap={1.5}>
+            <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.6)]" />
+            <Typography variant="h4" fontWeight={800} sx={{ color: 'white', letterSpacing: '-0.02em' }}>
+              Recipient Datasets
+            </Typography>
+          </Box>
+          <Typography variant="body2" color="var(--cf-text-muted)" mt={0.5}>
+            Upload spreadsheets (CSV/XLSX), map columns to certificate template fields, and validate data for{' '}
             <span style={{ color: '#E2E8F0', fontWeight: 600 }}>{project?.name || 'this project'}</span>.
           </Typography>
         </Box>
 
         <Box display="flex" gap={1.5}>
-          <Tooltip title="Refresh list">
+          <Tooltip title="Refresh dataset list">
             <IconButton
               onClick={loadData}
               disabled={isLoading}
-              sx={{ color: '#94A3B8', border: '1px solid #334155', '&:hover': { color: 'white', bgcolor: '#1E293B' } }}
+              sx={{
+                color: 'var(--cf-text-muted)',
+                bgcolor: 'rgba(255,255,255,0.03)',
+                border: '1px solid var(--cf-border)',
+                borderRadius: '10px',
+                '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.08)' },
+              }}
             >
-              <RefreshIcon />
+              <RefreshIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Button
-            variant="contained"
+          <CFButton
+            variant="primary"
             startIcon={<UploadFileIcon />}
             onClick={() => setIsUploadOpen(true)}
-            sx={{
-              bgcolor: '#6366F1',
-              fontWeight: 600,
-              textTransform: 'none',
-              px: 2.5,
-              py: 1,
-              borderRadius: 2,
-              boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
-              '&:hover': { bgcolor: '#4F46E5' },
-            }}
           >
             Upload Dataset
-          </Button>
+          </CFButton>
         </Box>
       </Box>
 
@@ -342,7 +218,13 @@ export const ProjectDatasetsPage: React.FC = () => {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 4, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5', border: '1px solid #7F1D1D' }}
+          sx={{
+            mb: 4,
+            bgcolor: 'rgba(239, 68, 68, 0.1)',
+            color: '#FCA5A5',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            borderRadius: '12px',
+          }}
           action={
             <Button color="inherit" size="small" onClick={loadData}>
               Retry
@@ -353,198 +235,117 @@ export const ProjectDatasetsPage: React.FC = () => {
         </Alert>
       )}
 
-      {/* Loading State */}
+      {/* Loading Skeleton */}
       {isLoading && (
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="40vh" flexDirection="column" gap={2}>
-          <CircularProgress size={44} sx={{ color: '#6366F1' }} />
-          <Typography color="#94A3B8">Loading recipient datasets...</Typography>
-        </Box>
+        <Grid container spacing={3}>
+          {[1, 2, 3].map((n) => (
+            <Grid item xs={12} sm={6} lg={4} key={n}>
+              <CFCard className="p-5 flex flex-col gap-4">
+                <CFSkeleton height={28} width="70%" />
+                <CFSkeleton height={16} width="40%" />
+                <div className="grid grid-cols-3 gap-2 my-2">
+                  <CFSkeleton height={48} />
+                  <CFSkeleton height={48} />
+                  <CFSkeleton height={48} />
+                </div>
+                <CFSkeleton height={36} width="100%" />
+              </CFCard>
+            </Grid>
+          ))}
+        </Grid>
       )}
 
       {/* Empty State */}
       {!isLoading && datasets.length === 0 && (
-        <Box
-          sx={{
-            py: 10,
-            px: 4,
-            textAlign: 'center',
-            bgcolor: '#131C2E',
-            borderRadius: 4,
-            border: '1px dashed #334155',
-            maxWidth: 600,
-            mx: 'auto',
-            mt: 4,
-          }}
-        >
-          <Box
-            sx={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              bgcolor: 'rgba(99, 102, 241, 0.1)',
-              color: '#6366F1',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mx: 'auto',
-              mb: 2,
-            }}
-          >
-            <TableViewIcon sx={{ fontSize: 32 }} />
-          </Box>
-          <Typography variant="h6" fontWeight={700} color="white" gutterBottom>
-            No Datasets Uploaded Yet
-          </Typography>
-          <Typography variant="body2" color="#94A3B8" mb={3} maxWidth={420} mx="auto">
-            Upload an Excel (.xlsx) or CSV file containing your recipients list. You'll be able to preview rows, map column headers, and run data validation.
-          </Typography>
-          <Button
-            variant="contained"
-            startIcon={<UploadFileIcon />}
-            onClick={() => setIsUploadOpen(true)}
-            sx={{
-              bgcolor: '#6366F1',
-              fontWeight: 600,
-              textTransform: 'none',
-              px: 3,
-              py: 1.2,
-              borderRadius: 2,
-              '&:hover': { bgcolor: '#4F46E5' },
-            }}
-          >
-            Upload First Dataset
-          </Button>
-        </Box>
+        <CFCard className="p-10 text-center max-w-2xl mx-auto my-8">
+          <CFEmptyState
+            icon={<TableViewIcon sx={{ fontSize: 44 }} />}
+            title="No Datasets Uploaded Yet"
+            description="Upload an Excel (.xlsx) or CSV file containing your recipients list. You'll be able to preview rows, map column headers, and run integrity validations."
+            actionLabel="Upload First Dataset"
+            onAction={() => setIsUploadOpen(true)}
+          />
+        </CFCard>
       )}
 
       {/* Dataset Cards Grid */}
       {!isLoading && datasets.length > 0 && (
         <Grid container spacing={3}>
           {datasets.map((dataset) => {
-            const statusStyle = getStatusColor(dataset.status);
             const validRows = dataset.validation_summary?.valid_rows ?? (dataset.status === 'validated' ? dataset.row_count : 0);
             const errorRows = dataset.validation_summary?.error_rows ?? (dataset.status === 'error' ? dataset.validation_summary?.errors?.length || 0 : 0);
 
             return (
               <Grid item xs={12} sm={6} lg={4} key={dataset.id}>
-                <Card
-                  sx={{
-                    bgcolor: '#131C2E',
-                    color: 'white',
-                    borderRadius: 3,
-                    border: '1px solid #1E293B',
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'all 0.2s ease-in-out',
-                    '&:hover': {
-                      borderColor: '#4F46E5',
-                      transform: 'translateY(-3px)',
-                      boxShadow: '0 12px 24px -10px rgba(0,0,0,0.6)',
-                    },
-                  }}
+                <CFCard
+                  enableTilt
+                  className="h-full flex flex-col justify-between p-5 relative group"
                 >
-                  <CardContent sx={{ flexGrow: 1, p: 3 }}>
-                    <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2}>
-                      <Box sx={{ maxWidth: '70%' }}>
-                        <Typography variant="h6" fontWeight={700} noWrap title={dataset.name} color="white">
+                  <div>
+                    {/* Header */}
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="max-w-[70%]">
+                        <Typography variant="h6" fontWeight={700} noWrap title={dataset.name} sx={{ color: 'white' }}>
                           {dataset.name}
                         </Typography>
-                        <Typography variant="caption" color="#94A3B8" display="block" noWrap title={dataset.original_filename}>
+                        <Typography variant="caption" color="var(--cf-text-muted)" display="block" noWrap title={dataset.original_filename}>
                           {dataset.original_filename} ({dataset.file_type.toUpperCase()})
                         </Typography>
-                      </Box>
-                      <Chip
-                        label={statusStyle.label}
-                        size="small"
-                        sx={{
-                          bgcolor: statusStyle.bg,
-                          color: statusStyle.text,
-                          border: `1px solid ${statusStyle.border}`,
-                          fontWeight: 700,
-                          fontSize: '0.65rem',
-                        }}
-                      />
-                    </Box>
+                      </div>
+                      <div>
+                        {getStatusBadge(dataset.status)}
+                      </div>
+                    </div>
 
-                    {/* Dataset Quick Stats */}
-                    <Box
-                      sx={{
-                        bgcolor: '#0B0F19',
-                        p: 1.5,
-                        borderRadius: 2,
-                        border: '1px solid #1E293B',
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(3, 1fr)',
-                        gap: 1,
-                        textAlign: 'center',
-                        my: 2,
-                      }}
-                    >
-                      <Box>
-                        <Typography variant="caption" color="#64748B" display="block">
-                          Total Rows
-                        </Typography>
-                        <Typography variant="body2" fontWeight={700} color="#F1F5F9">
+                    {/* Dataset Quick Stats Box */}
+                    <div className="grid grid-cols-3 gap-2 my-4 p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-center">
+                      <div>
+                        <span className="text-[11px] text-slate-400 font-medium block">Total Rows</span>
+                        <span className="text-sm font-bold text-white">
                           {dataset.row_count.toLocaleString()}
-                        </Typography>
-                      </Box>
-                      <Box>
-                        <Typography variant="caption" color="#64748B" display="block">
-                          Valid
-                        </Typography>
-                        <Typography variant="body2" fontWeight={700} color="#10B981">
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-emerald-400 font-medium block">Valid</span>
+                        <span className="text-sm font-bold text-emerald-400">
                           {dataset.validation_summary ? validRows.toLocaleString() : '—'}
-                        </Typography>
-                      </Box>
-                      <Box>
-                        <Typography variant="caption" color="#64748B" display="block">
+                        </span>
+                      </div>
+                      <div>
+                        <span className={`text-[11px] font-medium block ${errorRows > 0 ? 'text-red-400' : 'text-slate-400'}`}>
                           Errors
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          fontWeight={700}
-                          color={errorRows > 0 ? '#EF4444' : '#64748B'}
-                        >
+                        </span>
+                        <span className={`text-sm font-bold ${errorRows > 0 ? 'text-red-400' : 'text-slate-500'}`}>
                           {dataset.validation_summary ? errorRows.toLocaleString() : '—'}
-                        </Typography>
-                      </Box>
-                    </Box>
+                        </span>
+                      </div>
+                    </div>
 
                     {/* Columns info */}
-                    <Box display="flex" alignItems="center" gap={1} color="#94A3B8">
-                      <TableViewIcon sx={{ fontSize: 16, color: '#6366F1' }} />
-                      <Typography variant="caption">
-                        {dataset.headers?.length || dataset.column_count || 0} columns detected
-                      </Typography>
-                    </Box>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
+                      <TableViewIcon sx={{ fontSize: 16, color: 'var(--cf-accent-primary)' }} />
+                      <span>{dataset.headers?.length || dataset.column_count || 0} columns detected</span>
+                    </div>
 
-                    <Typography variant="caption" display="block" color="#64748B" mt={1.5}>
+                    <span className="text-[11px] text-slate-500 block mb-4">
                       Uploaded {new Date(dataset.created_at).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
                       })}
-                    </Typography>
-                  </CardContent>
+                    </span>
+                  </div>
 
-                  {/* Card Actions */}
-                  <CardActions sx={{ px: 3, pb: 3, pt: 0, justifyContent: 'space-between' }}>
-                    <Button
-                      variant="contained"
-                      size="small"
-                      startIcon={<TableViewIcon />}
+                  {/* Actions */}
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-800">
+                    <CFButton
+                      variant="glass"
+                      size="sm"
+                      startIcon={<TableViewIcon fontSize="small" />}
                       onClick={() => handleOpenDetail(dataset, 'preview')}
-                      sx={{
-                        bgcolor: '#6366F1',
-                        fontWeight: 600,
-                        textTransform: 'none',
-                        px: 2,
-                        '&:hover': { bgcolor: '#4F46E5' },
-                      }}
                     >
                       Inspect Dataset
-                    </Button>
+                    </CFButton>
 
                     <Tooltip title="Delete Dataset">
                       <IconButton
@@ -552,15 +353,16 @@ export const ProjectDatasetsPage: React.FC = () => {
                         onClick={() => setDatasetToDelete(dataset)}
                         sx={{
                           color: '#EF4444',
-                          bgcolor: 'rgba(239, 68, 68, 0.1)',
+                          bgcolor: 'rgba(239, 68, 68, 0.08)',
+                          border: '1px solid rgba(239, 68, 68, 0.2)',
                           '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.2)' },
                         }}
                       >
                         <DeleteOutlineIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
-                  </CardActions>
-                </Card>
+                  </div>
+                </CFCard>
               </Grid>
             );
           })}
@@ -583,9 +385,10 @@ export const ProjectDatasetsPage: React.FC = () => {
         PaperProps={{
           sx: {
             width: { xs: '100%', md: '80vw', lg: '70vw', xl: '60vw' },
-            bgcolor: '#0F172A',
+            bgcolor: '#0B0F19',
+            backgroundImage: 'radial-gradient(ellipse at 100% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 60%)',
             color: 'white',
-            borderLeft: '1px solid #1E293B',
+            borderLeft: '1px solid var(--cf-border)',
             p: 3,
             display: 'flex',
             flexDirection: 'column',
@@ -595,40 +398,46 @@ export const ProjectDatasetsPage: React.FC = () => {
         {selectedDataset && (
           <Box display="flex" flexDirection="column" height="100%">
             {/* Drawer Header */}
-            <Box display="flex" justifyContent="space-between" alignItems="center" pb={2} borderBottom="1px solid #1E293B">
+            <Box display="flex" justifyContent="space-between" alignItems="center" pb={2} borderBottom="1px solid var(--cf-border)">
               <Box>
                 <Stack direction="row" spacing={1.5} alignItems="center">
                   <Typography variant="h5" fontWeight={700}>
                     {selectedDataset.name}
                   </Typography>
-                  <Chip
-                    label={getStatusColor(selectedDataset.status).label}
-                    size="small"
-                    sx={{
-                      bgcolor: getStatusColor(selectedDataset.status).bg,
-                      color: getStatusColor(selectedDataset.status).text,
-                      border: `1px solid ${getStatusColor(selectedDataset.status).border}`,
-                      fontWeight: 700,
-                    }}
-                  />
+                  {getStatusBadge(selectedDataset.status)}
                 </Stack>
-                <Typography variant="caption" color="#94A3B8">
+                <Typography variant="caption" color="var(--cf-text-muted)" mt={0.5} display="block">
                   {selectedDataset.original_filename} • {selectedDataset.row_count.toLocaleString()} rows • {selectedDataset.headers?.length || selectedDataset.column_count} headers
                 </Typography>
               </Box>
 
-              <IconButton onClick={() => setSelectedDataset(null)} sx={{ color: '#94A3B8', '&:hover': { color: 'white' } }}>
+              <IconButton
+                onClick={() => setSelectedDataset(null)}
+                sx={{
+                  color: 'var(--cf-text-muted)',
+                  border: '1px solid var(--cf-border)',
+                  bgcolor: 'rgba(255,255,255,0.03)',
+                  '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.08)' },
+                }}
+              >
                 <CloseIcon />
               </IconButton>
             </Box>
 
             {/* Inspection Tabs */}
-            <Box sx={{ borderBottom: '1px solid #1E293B', my: 2 }}>
+            <Box sx={{ borderBottom: '1px solid var(--cf-border)', my: 2 }}>
               <Tabs
                 value={drawerTab}
                 onChange={(_e, val) => setDrawerTab(val)}
                 textColor="inherit"
-                TabIndicatorProps={{ sx: { bgcolor: '#6366F1' } }}
+                TabIndicatorProps={{
+                  sx: {
+                    bgcolor: 'var(--cf-accent-primary)',
+                    height: 3,
+                    borderRadius: '3px 3px 0 0',
+                    boxShadow: '0 0 12px var(--cf-accent-primary)',
+                  },
+                }}
               >
                 <Tab
                   value="preview"
@@ -638,7 +447,12 @@ export const ProjectDatasetsPage: React.FC = () => {
                       <span>Data Preview</span>
                     </Box>
                   }
-                  sx={{ textTransform: 'none', fontWeight: 600, color: '#94A3B8', '&.Mui-selected': { color: '#6366F1' } }}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    color: 'var(--cf-text-muted)',
+                    '&.Mui-selected': { color: 'var(--cf-accent-primary)' },
+                  }}
                 />
                 <Tab
                   value="mapping"
@@ -648,7 +462,12 @@ export const ProjectDatasetsPage: React.FC = () => {
                       <span>Column Mapping</span>
                     </Box>
                   }
-                  sx={{ textTransform: 'none', fontWeight: 600, color: '#94A3B8', '&.Mui-selected': { color: '#6366F1' } }}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    color: 'var(--cf-text-muted)',
+                    '&.Mui-selected': { color: 'var(--cf-accent-primary)' },
+                  }}
                 />
                 <Tab
                   value="validation"
@@ -657,15 +476,16 @@ export const ProjectDatasetsPage: React.FC = () => {
                       <RuleIcon fontSize="small" />
                       <span>Validation Results</span>
                       {selectedDataset.validation_summary && selectedDataset.validation_summary.error_rows > 0 && (
-                        <Chip
-                          label={selectedDataset.validation_summary.error_rows}
-                          size="small"
-                          sx={{ height: 18, fontSize: '0.65rem', bgcolor: 'rgba(239, 68, 68, 0.2)', color: '#F87171' }}
-                        />
+                        <CFBadge variant="danger" size="sm" label={String(selectedDataset.validation_summary.error_rows)} />
                       )}
                     </Box>
                   }
-                  sx={{ textTransform: 'none', fontWeight: 600, color: '#94A3B8', '&.Mui-selected': { color: '#6366F1' } }}
+                  sx={{
+                    textTransform: 'none',
+                    fontWeight: 600,
+                    color: 'var(--cf-text-muted)',
+                    '&.Mui-selected': { color: 'var(--cf-accent-primary)' },
+                  }}
                 />
               </Tabs>
             </Box>
@@ -673,8 +493,9 @@ export const ProjectDatasetsPage: React.FC = () => {
             {/* Tab Panels */}
             <Box sx={{ flexGrow: 1, overflowY: 'auto', pr: 1 }}>
               {isLoadingDetail ? (
-                <Box display="flex" justifyContent="center" alignItems="center" height="50vh">
-                  <CircularProgress size={36} sx={{ color: '#6366F1' }} />
+                <Box display="flex" justifyContent="center" alignItems="center" height="50vh" flexDirection="column" gap={2}>
+                  <CircularProgress size={36} sx={{ color: 'var(--cf-accent-primary)' }} />
+                  <Typography variant="body2" color="var(--cf-text-muted)">Loading dataset schema...</Typography>
                 </Box>
               ) : (
                 <>
@@ -714,41 +535,36 @@ export const ProjectDatasetsPage: React.FC = () => {
         onClose={() => !isDeleting && setDatasetToDelete(null)}
         PaperProps={{
           sx: {
-            bgcolor: '#1E293B',
-            borderRadius: 3,
-            border: '1px solid #334155',
+            bgcolor: '#10131A',
+            borderRadius: '16px',
+            border: '1px solid var(--cf-border)',
             color: 'white',
+            backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.1) 0%, transparent 70%)',
           },
         }}
       >
         <DialogTitle sx={{ fontWeight: 700 }}>Delete Recipient Dataset</DialogTitle>
         <DialogContent>
-          <DialogContentText sx={{ color: '#94A3B8' }}>
+          <DialogContentText sx={{ color: 'var(--cf-text-muted)' }}>
             Are you sure you want to delete <strong style={{ color: 'white' }}>{datasetToDelete?.name}</strong>?
             This will permanently remove the uploaded spreadsheet and all stored row records.
           </DialogContentText>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button
+        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
+          <CFButton
+            variant="ghost"
             onClick={() => setDatasetToDelete(null)}
             disabled={isDeleting}
-            sx={{ color: '#94A3B8' }}
           >
             Cancel
-          </Button>
-          <Button
+          </CFButton>
+          <CFButton
+            variant="danger"
             onClick={handleDeleteConfirm}
-            disabled={isDeleting}
-            variant="contained"
-            sx={{
-              bgcolor: '#EF4444',
-              fontWeight: 600,
-              textTransform: 'none',
-              '&:hover': { bgcolor: '#DC2626' },
-            }}
+            loading={isDeleting}
           >
-            {isDeleting ? <CircularProgress size={20} sx={{ color: 'white' }} /> : 'Delete Permanently'}
-          </Button>
+            Delete Permanently
+          </CFButton>
         </DialogActions>
       </Dialog>
     </Box>

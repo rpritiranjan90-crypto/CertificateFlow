@@ -6,14 +6,11 @@ import {
   DialogActions,
   Box,
   Typography,
-  Button,
-  Chip,
   Stack,
   TextField,
   IconButton,
   Tooltip,
   Alert,
-  CircularProgress,
   Divider,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -27,6 +24,8 @@ import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 
 import { Certificate } from '../../types/certificate';
 import { revokeCertificate, restoreCertificate } from '../../services/verificationService';
+import { CFButton } from '../../components/ui/CFButton';
+import { CFBadge } from '../../components/ui/CFBadge';
 
 interface CertificateVerificationPanelProps {
   open: boolean;
@@ -100,69 +99,75 @@ export const CertificateVerificationPanel: React.FC<CertificateVerificationPanel
       fullWidth
       PaperProps={{
         sx: {
-          bgcolor: '#131C2E',
+          bgcolor: '#10131A',
+          backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 70%)',
           color: 'white',
-          borderRadius: 3,
-          border: '1px solid #1E293B',
-          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
+          borderRadius: '18px',
+          border: '1px solid var(--cf-border)',
+          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.8)',
         },
       }}
     >
-      <DialogTitle sx={{ m: 0, p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <DialogTitle sx={{ m: 0, p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--cf-border)' }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <VerifiedUserIcon sx={{ color: '#6366F1' }} />
+          <div className="p-2 rounded-lg bg-indigo-500/20 text-indigo-400">
+            <VerifiedUserIcon fontSize="small" />
+          </div>
           <Typography variant="h6" fontWeight={700}>
             Certificate Verification & Integrity
           </Typography>
         </Stack>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#94A3B8' }}>
+        <IconButton
+          onClick={onClose}
+          size="small"
+          sx={{
+            color: 'var(--cf-text-muted)',
+            border: '1px solid var(--cf-border)',
+            bgcolor: 'rgba(255,255,255,0.02)',
+            '&:hover': { color: 'white' },
+          }}
+        >
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={{ borderColor: '#1E293B', p: 3 }}>
+      <DialogContent sx={{ p: 3 }}>
         {errorMsg && (
-          <Alert severity="error" sx={{ mb: 3, borderRadius: 2, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#F87171' }}>
+          <Alert severity="error" sx={{ mb: 3, borderRadius: '10px', bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#F87171', border: '1px solid rgba(239,68,68,0.3)' }}>
             {errorMsg}
           </Alert>
         )}
 
         {/* Certificate Identity Info */}
-        <Box mb={3} p={2} bgcolor="#0B0F19" borderRadius={2} border="1px solid #1E293B">
+        <Box mb={3} p={2.5} bgcolor="rgba(8, 9, 13, 0.7)" borderRadius="12px" border="1px solid var(--cf-border)">
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-            <Typography variant="caption" color="#94A3B8" fontWeight={700} textTransform="uppercase">
+            <Typography variant="caption" color="var(--cf-text-muted)" fontWeight={700} textTransform="uppercase">
               Recipient
             </Typography>
-            <Chip
-              label={isRevoked ? 'REVOKED' : 'VALID & AUTHENTIC'}
-              size="small"
-              sx={{
-                bgcolor: isRevoked ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                color: isRevoked ? '#F87171' : '#34D399',
-                border: `1px solid ${isRevoked ? '#DC2626' : '#059669'}`,
-                fontWeight: 700,
-                fontSize: '0.65rem',
-              }}
-            />
+            {isRevoked ? (
+              <CFBadge variant="danger" label="REVOKED" />
+            ) : (
+              <CFBadge variant="success" dot label="VALID & AUTHENTIC" />
+            )}
           </Stack>
           <Typography variant="h6" fontWeight={700} color="white">
             {certificate.recipient_name}
           </Typography>
-          <Typography variant="caption" color="#64748B" fontFamily="monospace">
+          <Typography variant="caption" color="var(--cf-text-muted)" fontFamily="monospace">
             ID: {certificate.certificate_id}
           </Typography>
         </Box>
 
         {/* Public Verification Code & Link */}
         <Box mb={3}>
-          <Typography variant="subtitle2" color="#CBD5E1" fontWeight={600} mb={1}>
+          <Typography variant="subtitle2" color="white" fontWeight={600} mb={1}>
             Public Verification Code
           </Typography>
           <Box
             p={1.5}
-            bgcolor="#0B0F19"
-            borderRadius={2}
-            border="1px solid #334155"
+            bgcolor="rgba(8, 9, 13, 0.7)"
+            borderRadius="10px"
+            border="1px solid var(--cf-border)"
             display="flex"
             justifyContent="space-between"
             alignItems="center"
@@ -171,68 +176,51 @@ export const CertificateVerificationPanel: React.FC<CertificateVerificationPanel
               {vCode}
             </Typography>
             <Tooltip title={copied ? 'Copied!' : 'Copy Verification URL'}>
-              <Button
-                size="small"
-                variant="outlined"
+              <CFButton
+                size="sm"
+                variant="secondary"
                 onClick={handleCopyUrl}
-                startIcon={copied ? <CheckCircleIcon color="success" /> : <ContentCopyIcon />}
-                sx={{
-                  color: copied ? '#34D399' : '#94A3B8',
-                  borderColor: '#334155',
-                  textTransform: 'none',
-                  fontSize: '0.75rem',
-                }}
+                startIcon={copied ? <CheckCircleIcon sx={{ color: '#34D399', fontSize: 16 }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
               >
                 {copied ? 'Copied' : 'Copy URL'}
-              </Button>
+              </CFButton>
             </Tooltip>
           </Box>
         </Box>
 
         {/* Public Verification Page Direct Link */}
         <Box mb={3}>
-          <Button
-            fullWidth
-            variant="contained"
-            color="secondary"
+          <a
             href={verificationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            endIcon={<OpenInNewIcon fontSize="small" />}
-            sx={{
-              bgcolor: 'rgba(99, 102, 241, 0.15)',
-              color: '#818CF8',
-              border: '1px solid rgba(99, 102, 241, 0.3)',
-              textTransform: 'none',
-              fontWeight: 600,
-              py: 1,
-              '&:hover': { bgcolor: 'rgba(99, 102, 241, 0.25)' },
-            }}
+            className="w-full flex items-center justify-center space-x-2 py-2.5 px-4 rounded-cf-md bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 font-semibold text-xs transition-all shadow-sm"
           >
-            Open Public Verification Page
-          </Button>
+            <span>Open Public Verification Page</span>
+            <OpenInNewIcon sx={{ fontSize: 16 }} />
+          </a>
         </Box>
 
-        <Divider sx={{ borderColor: '#1E293B', my: 2 }} />
+        <Divider sx={{ borderColor: 'var(--cf-border)', my: 2.5 }} />
 
         {/* Revocation & History Actions */}
         <Stack spacing={2}>
           <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="subtitle2" color="#CBD5E1" fontWeight={600}>
+            <Typography variant="subtitle2" color="white" fontWeight={600}>
               Status & Audit History
             </Typography>
-            <Button
-              size="small"
-              startIcon={<HistoryIcon />}
+            <CFButton
+              size="sm"
+              variant="ghost"
+              startIcon={<HistoryIcon sx={{ fontSize: 16 }} />}
               onClick={() => onOpenHistory(certificate)}
-              sx={{ color: '#38BDF8', textTransform: 'none', fontWeight: 600 }}
             >
               View Verification Logs
-            </Button>
+            </CFButton>
           </Stack>
 
           {isRevoked ? (
-            <Box p={2} bgcolor="rgba(239, 68, 68, 0.1)" borderRadius={2} border="1px solid rgba(239, 68, 68, 0.3)">
+            <Box p={2.5} bgcolor="rgba(239, 68, 68, 0.08)" borderRadius="12px" border="1px solid rgba(239, 68, 68, 0.25)">
               <Typography variant="caption" color="#F87171" fontWeight={700} textTransform="uppercase">
                 Revocation Info
               </Typography>
@@ -240,43 +228,36 @@ export const CertificateVerificationPanel: React.FC<CertificateVerificationPanel
                 Reason: {certificate.revocation_reason || 'Revoked by administrator'}
               </Typography>
               {certificate.revoked_at && (
-                <Typography variant="caption" color="#94A3B8" display="block" mt={0.5}>
+                <Typography variant="caption" color="var(--cf-text-muted)" display="block" mt={0.5}>
                   Revoked on: {new Date(certificate.revoked_at).toLocaleString()}
                 </Typography>
               )}
-              <Button
-                variant="contained"
-                size="small"
-                disabled={restoring}
-                onClick={handleRestore}
-                startIcon={restoring ? <CircularProgress size={16} /> : <RestoreIcon />}
-                sx={{
-                  mt: 2,
-                  bgcolor: '#10B981',
-                  color: 'white',
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  '&:hover': { bgcolor: '#059669' },
-                }}
-              >
-                {restoring ? 'Restoring...' : 'Restore Certificate'}
-              </Button>
+              <div className="mt-3">
+                <CFButton
+                  variant="primary"
+                  size="sm"
+                  disabled={restoring}
+                  loading={restoring}
+                  onClick={handleRestore}
+                  startIcon={<RestoreIcon sx={{ fontSize: 16 }} />}
+                >
+                  Restore Certificate
+                </CFButton>
+              </div>
             </Box>
           ) : (
             <Box>
               {!showRevokeInput ? (
-                <Button
-                  variant="outlined"
-                  color="error"
-                  size="small"
-                  startIcon={<BlockIcon />}
+                <CFButton
+                  variant="danger"
+                  size="sm"
+                  startIcon={<BlockIcon sx={{ fontSize: 16 }} />}
                   onClick={() => setShowRevokeInput(true)}
-                  sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
                   Revoke Certificate
-                </Button>
+                </CFButton>
               ) : (
-                <Box p={2} bgcolor="#0B0F19" borderRadius={2} border="1px solid #334155">
+                <Box p={2.5} bgcolor="rgba(8, 9, 13, 0.7)" borderRadius="12px" border="1px solid var(--cf-border)">
                   <Typography variant="caption" color="#F87171" fontWeight={600} mb={1} display="block">
                     Provide reason for certificate revocation:
                   </Typography>
@@ -287,33 +268,32 @@ export const CertificateVerificationPanel: React.FC<CertificateVerificationPanel
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     sx={{
-                      mb: 1.5,
+                      mb: 2,
                       '& .MuiOutlinedInput-root': {
-                        bgcolor: '#131C2E',
+                        bgcolor: 'rgba(16, 19, 26, 0.8)',
                         color: 'white',
-                        '& fieldset': { borderColor: '#334155' },
+                        borderRadius: '8px',
+                        '& fieldset': { borderColor: 'var(--cf-border)' },
                       },
                     }}
                   />
-                  <Stack direction="row" spacing={1}>
-                    <Button
-                      variant="contained"
-                      color="error"
-                      size="small"
+                  <Stack direction="row" spacing={1.5}>
+                    <CFButton
+                      variant="danger"
+                      size="sm"
                       disabled={revoking}
+                      loading={revoking}
                       onClick={handleRevoke}
-                      sx={{ textTransform: 'none', fontWeight: 600 }}
                     >
-                      {revoking ? 'Revoking...' : 'Confirm Revocation'}
-                    </Button>
-                    <Button
-                      variant="text"
-                      size="small"
+                      Confirm Revocation
+                    </CFButton>
+                    <CFButton
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setShowRevokeInput(false)}
-                      sx={{ color: '#94A3B8', textTransform: 'none' }}
                     >
                       Cancel
-                    </Button>
+                    </CFButton>
                   </Stack>
                 </Box>
               )}
@@ -322,10 +302,10 @@ export const CertificateVerificationPanel: React.FC<CertificateVerificationPanel
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ p: 2, borderColor: '#1E293B' }}>
-        <Button onClick={onClose} sx={{ color: '#94A3B8', textTransform: 'none' }}>
+      <DialogActions sx={{ p: 2.5, borderTop: '1px solid var(--cf-border)' }}>
+        <CFButton variant="ghost" size="sm" onClick={onClose}>
           Close
-        </Button>
+        </CFButton>
       </DialogActions>
     </Dialog>
   );

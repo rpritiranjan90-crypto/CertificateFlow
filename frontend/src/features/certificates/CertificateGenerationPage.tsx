@@ -1,34 +1,19 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   Box,
   Typography,
-  Button,
   Grid,
-  Card,
-  CardContent,
   IconButton,
-  CircularProgress,
   Alert,
-  Breadcrumbs,
+  Tooltip,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogContentText,
   DialogActions,
-  Tooltip,
-  Tabs,
-  Tab,
 } from '@mui/material';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import LayersIcon from '@mui/icons-material/Layers';
-import StorageIcon from '@mui/icons-material/Storage';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import EmailIcon from '@mui/icons-material/Email';
-import AnalyticsIcon from '@mui/icons-material/BarChart';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import RefreshIcon from '@mui/icons-material/Refresh';
 
 import { Certificate, GenerationJob, CertificateFormat } from '../../types/certificate';
@@ -46,6 +31,10 @@ import {
   deleteCertificate,
 } from '../../services/certificateService';
 
+import { ProjectTabBar } from '../../components/layout/ProjectTabBar';
+import { CFCard } from '../../components/ui/CFCard';
+import { CFButton } from '../../components/ui/CFButton';
+import { CFSkeleton } from '../../components/ui/CFSkeleton';
 import { GenerationDialog } from './GenerationDialog';
 import { GenerationProgress } from './GenerationProgress';
 import { CertificateList } from './CertificateList';
@@ -55,7 +44,6 @@ import { VerificationHistoryModal } from '../verification/VerificationHistoryMod
 
 export const CertificateGenerationPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
-  const navigate = useNavigate();
 
   const [project, setProject] = useState<Project | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -181,130 +169,15 @@ export const CertificateGenerationPage: React.FC = () => {
   const failedCount = certificates.filter((c) => c.status === 'failed').length;
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#0B0F19', color: '#F1F5F9', py: 4, px: { xs: 2, sm: 4, md: 6 } }}>
-      {/* Breadcrumb Navigation */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
-        <Breadcrumbs
-          separator={<NavigateNextIcon fontSize="small" sx={{ color: '#475569' }} />}
-          aria-label="breadcrumb"
-        >
-          <Link
-            to="/dashboard"
-            style={{ color: '#94A3B8', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-          >
-            Dashboard
-          </Link>
-          <Typography color="#CBD5E1" fontWeight={500}>
-            {project?.name || 'Project'}
-          </Typography>
-          <Typography color="#6366F1" fontWeight={600}>
-            Certificates
-          </Typography>
-        </Breadcrumbs>
-
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate('/dashboard')}
-          sx={{
-            color: '#94A3B8',
-            textTransform: 'none',
-            '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.05)' },
-          }}
-        >
-          Back to Projects
-        </Button>
-      </Box>
-
+    <Box sx={{ minHeight: '100vh', bgcolor: 'var(--cf-bg)', color: 'var(--cf-text-primary)', py: 4, px: { xs: 2, sm: 4, md: 6 } }}>
       {/* Project Navigation Tabs */}
-      <Box sx={{ borderBottom: '1px solid #1E293B', mb: 3 }}>
-        <Tabs
-          value={2}
-          onChange={(_e, val) => {
-            if (val === 0) navigate(`/projects/${projectId}/templates`);
-            if (val === 1) navigate(`/projects/${projectId}/datasets`);
-            if (val === 3) navigate(`/projects/${projectId}/email-campaigns`);
-            if (val === 4) navigate(`/projects/${projectId}/analytics`);
-          }}
-          textColor="inherit"
-          TabIndicatorProps={{ sx: { bgcolor: '#6366F1', height: 3, borderRadius: '3px 3px 0 0' } }}
-        >
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <LayersIcon fontSize="small" />
-                <span>Templates</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <StorageIcon fontSize="small" />
-                <span>Datasets & Validation</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <WorkspacePremiumIcon fontSize="small" />
-                <span>Certificates</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <EmailIcon fontSize="small" />
-                <span>Email Campaigns</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <AnalyticsIcon fontSize="small" />
-                <span>Analytics</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-        </Tabs>
-      </Box>
+      {projectId && (
+        <ProjectTabBar
+          projectId={projectId}
+          currentTab="certificates"
+          projectName={project?.name}
+        />
+      )}
 
       {/* Page Header */}
       <Box
@@ -315,13 +188,16 @@ export const CertificateGenerationPage: React.FC = () => {
         gap={2}
         mb={4}
         pb={3}
-        sx={{ borderBottom: '1px solid #1E293B' }}
+        sx={{ borderBottom: '1px solid var(--cf-border)' }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ color: 'white', letterSpacing: '-0.02em' }}>
-            Generated Certificates
-          </Typography>
-          <Typography variant="body1" color="#94A3B8" mt={0.5}>
+          <Box display="flex" alignItems="center" gap={1.5}>
+            <div className="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.6)]" />
+            <Typography variant="h4" fontWeight={800} sx={{ color: 'white', letterSpacing: '-0.02em' }}>
+              Generated Certificates
+            </Typography>
+          </Box>
+          <Typography variant="body2" color="var(--cf-text-muted)" mt={0.5}>
             Generate, preview, and download bulk PDF/PNG certificate batches for{' '}
             <span style={{ color: '#E2E8F0', fontWeight: 600 }}>{project?.name || 'this project'}</span>.
           </Typography>
@@ -332,29 +208,25 @@ export const CertificateGenerationPage: React.FC = () => {
             <IconButton
               onClick={() => loadCertificates(page, search, statusFilter)}
               disabled={isListLoading}
-              sx={{ color: '#94A3B8', border: '1px solid #334155', '&:hover': { color: 'white', bgcolor: '#1E293B' } }}
+              sx={{
+                color: 'var(--cf-text-muted)',
+                bgcolor: 'rgba(255,255,255,0.03)',
+                border: '1px solid var(--cf-border)',
+                borderRadius: '10px',
+                '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.08)' },
+              }}
             >
-              <RefreshIcon />
+              <RefreshIcon fontSize="small" />
             </IconButton>
           </Tooltip>
 
-          <Button
-            variant="contained"
+          <CFButton
+            variant="primary"
             startIcon={<AutoAwesomeIcon />}
             onClick={() => setIsGenerateOpen(true)}
-            sx={{
-              bgcolor: '#6366F1',
-              fontWeight: 600,
-              textTransform: 'none',
-              px: 2.5,
-              py: 1,
-              borderRadius: 2,
-              boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
-              '&:hover': { bgcolor: '#4F46E5' },
-            }}
           >
             Generate Certificates
-          </Button>
+          </CFButton>
         </Box>
       </Box>
 
@@ -362,23 +234,39 @@ export const CertificateGenerationPage: React.FC = () => {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 4, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5', border: '1px solid #7F1D1D' }}
+          sx={{
+            mb: 4,
+            bgcolor: 'rgba(239, 68, 68, 0.1)',
+            color: '#FCA5A5',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            borderRadius: '12px',
+          }}
           action={
-            <Button color="inherit" size="small" onClick={() => loadCertificates(page, search, statusFilter)}>
+            <CFButton
+              variant="ghost"
+              size="sm"
+              onClick={() => loadCertificates(page, search, statusFilter)}
+            >
               Retry
-            </Button>
+            </CFButton>
           }
         >
           {error}
         </Alert>
       )}
 
-      {/* Loading State */}
+      {/* Loading Skeleton */}
       {isLoading && (
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="30vh" flexDirection="column" gap={2}>
-          <CircularProgress size={44} sx={{ color: '#6366F1' }} />
-          <Typography color="#94A3B8">Loading project certificates...</Typography>
-        </Box>
+        <Grid container spacing={3} mb={4}>
+          {[1, 2, 3].map((n) => (
+            <Grid item xs={12} sm={4} key={n}>
+              <CFCard className="p-4">
+                <CFSkeleton height={20} width="50%" />
+                <CFSkeleton height={40} width="80%" className="mt-2" />
+              </CFCard>
+            </Grid>
+          ))}
+        </Grid>
       )}
 
       {/* Active Generation Banner */}
@@ -391,44 +279,51 @@ export const CertificateGenerationPage: React.FC = () => {
       )}
 
       {/* Quick Stats Grid */}
-      <Grid container spacing={3} mb={4}>
-        <Grid item xs={12} sm={4}>
-          <Card sx={{ bgcolor: '#131C2E', borderRadius: 3, border: '1px solid #1E293B' }}>
-            <CardContent sx={{ p: 2.5 }}>
-              <Typography variant="caption" color="#94A3B8" fontWeight={600} textTransform="uppercase">
+      {!isLoading && (
+        <Grid container spacing={3} mb={4}>
+          <Grid item xs={12} sm={4}>
+            <CFCard className="p-4">
+              <Typography variant="caption" color="var(--cf-text-muted)" fontWeight={700} textTransform="uppercase" letterSpacing="0.05em">
                 Total Certificates
               </Typography>
               <Typography variant="h4" fontWeight={800} color="white" mt={0.5}>
                 {totalCertificates.toLocaleString()}
               </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={4}>
-          <Card sx={{ bgcolor: '#131C2E', borderRadius: 3, border: '1px solid #1E293B' }}>
-            <CardContent sx={{ p: 2.5 }}>
-              <Typography variant="caption" color="#94A3B8" fontWeight={600} textTransform="uppercase">
+            </CFCard>
+          </Grid>
+          <Grid item xs={12} sm={4}>
+            <CFCard className="p-4 border-emerald-500/30 bg-emerald-950/10">
+              <Typography variant="caption" color="#34D399" fontWeight={700} textTransform="uppercase" letterSpacing="0.05em">
                 Successfully Generated
               </Typography>
-              <Typography variant="h4" fontWeight={800} color="#10B981" mt={0.5}>
+              <Typography variant="h4" fontWeight={800} color="#34D399" mt={0.5}>
                 {generatedCount.toLocaleString()}
               </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={4}>
-          <Card sx={{ bgcolor: '#131C2E', borderRadius: 3, border: '1px solid #1E293B' }}>
-            <CardContent sx={{ p: 2.5 }}>
-              <Typography variant="caption" color="#94A3B8" fontWeight={600} textTransform="uppercase">
+            </CFCard>
+          </Grid>
+          <Grid item xs={12} sm={4}>
+            <CFCard className={`p-4 ${failedCount > 0 ? 'border-red-500/30 bg-red-950/10' : ''}`}>
+              <Typography
+                variant="caption"
+                color={failedCount > 0 ? '#F87171' : 'var(--cf-text-muted)'}
+                fontWeight={700}
+                textTransform="uppercase"
+                letterSpacing="0.05em"
+              >
                 Failed Outputs
               </Typography>
-              <Typography variant="h4" fontWeight={800} color={failedCount > 0 ? '#EF4444' : '#64748B'} mt={0.5}>
+              <Typography
+                variant="h4"
+                fontWeight={800}
+                color={failedCount > 0 ? '#EF4444' : 'var(--cf-text-muted)'}
+                mt={0.5}
+              >
                 {failedCount.toLocaleString()}
               </Typography>
-            </CardContent>
-          </Card>
+            </CFCard>
+          </Grid>
         </Grid>
-      </Grid>
+      )}
 
       {/* Certificates List Component */}
       <CertificateList
@@ -508,37 +403,36 @@ export const CertificateGenerationPage: React.FC = () => {
         onClose={() => !isDeleting && setCertToDelete(null)}
         PaperProps={{
           sx: {
-            bgcolor: '#1E293B',
-            borderRadius: 3,
-            border: '1px solid #334155',
+            bgcolor: '#10131A',
+            borderRadius: '16px',
+            border: '1px solid var(--cf-border)',
             color: 'white',
+            backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.1) 0%, transparent 70%)',
           },
         }}
       >
         <DialogTitle sx={{ fontWeight: 700 }}>Delete Certificate Record</DialogTitle>
         <DialogContent>
-          <DialogContentText sx={{ color: '#94A3B8' }}>
+          <DialogContentText sx={{ color: 'var(--cf-text-muted)' }}>
             Are you sure you want to delete certificate <strong style={{ color: 'white' }}>{certToDelete?.certificate_id}</strong> for <strong style={{ color: 'white' }}>{certToDelete?.recipient_name}</strong>?
             This will permanently remove the generated file from disk.
           </DialogContentText>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setCertToDelete(null)} disabled={isDeleting} sx={{ color: '#94A3B8' }}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleDeleteConfirm}
+        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
+          <CFButton
+            variant="ghost"
+            onClick={() => setCertToDelete(null)}
             disabled={isDeleting}
-            variant="contained"
-            sx={{
-              bgcolor: '#EF4444',
-              fontWeight: 600,
-              textTransform: 'none',
-              '&:hover': { bgcolor: '#DC2626' },
-            }}
           >
-            {isDeleting ? <CircularProgress size={20} sx={{ color: 'white' }} /> : 'Delete Permanently'}
-          </Button>
+            Cancel
+          </CFButton>
+          <CFButton
+            variant="danger"
+            onClick={handleDeleteConfirm}
+            loading={isDeleting}
+          >
+            Delete Permanently
+          </CFButton>
         </DialogActions>
       </Dialog>
     </Box>

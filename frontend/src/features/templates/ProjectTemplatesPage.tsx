@@ -1,41 +1,15 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Box,
-  Typography,
-  Button,
-  Grid,
-  Card,
-  CardContent,
-  CardActions,
-  Chip,
-  IconButton,
-  CircularProgress,
-  Alert,
-  Breadcrumbs,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-  Tooltip,
-  Tabs,
-  Tab,
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DesignServicesIcon from '@mui/icons-material/DesignServices';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import LayersIcon from '@mui/icons-material/Layers';
-import AspectRatioIcon from '@mui/icons-material/AspectRatio';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import StorageIcon from '@mui/icons-material/Storage';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import EmailIcon from '@mui/icons-material/Email';
-import AnalyticsIcon from '@mui/icons-material/BarChart';
-
-// ...
+  Add,
+  DesignServices,
+  DeleteOutline,
+  Refresh,
+  Layers,
+  AspectRatio,
+  WarningAmber,
+  ArrowRight,
+} from '@mui/icons-material';
 
 import { Template } from '../../types/template';
 import { Project } from '../../types/project';
@@ -47,6 +21,16 @@ import {
   fetchBackgroundBlobUrl,
 } from '../../services/templateService';
 import { CreateTemplateDialog } from './CreateTemplateDialog';
+import { ProjectTabBar } from '@/components/layout/ProjectTabBar';
+import {
+  CFCard,
+  CFButton,
+  CFBadge,
+  CFPageHeader,
+  CFEmptyState,
+  CFSkeleton,
+  CFModal,
+} from '@/components/ui';
 
 export const ProjectTemplatesPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -75,19 +59,23 @@ export const ProjectTemplatesPage: React.FC = () => {
       setProject(projData);
       setTemplates(tmplData.templates);
 
-      // Fetch thumbnails for templates with backgrounds
-      tmplData.templates.forEach(async (tmpl: Template) => {
-        if (tmpl.background_image_path) {
-          try {
-            const url = await fetchBackgroundBlobUrl(projectId, tmpl.id);
-            setThumbnails((prev) => ({ ...prev, [tmpl.id]: url }));
-          } catch {
-            // Silently fall back to placeholder
+      // Fetch background previews for templates that have one
+      const urls: Record<string, string> = {};
+      await Promise.all(
+        tmplData.templates.map(async (tmpl) => {
+          if (tmpl.background_image_path) {
+            try {
+              const url = await fetchBackgroundBlobUrl(projectId, tmpl.id);
+              urls[tmpl.id] = url;
+            } catch {
+              // Ignore failed background fetches
+            }
           }
-        }
-      });
+        })
+      );
+      setThumbnails(urls);
     } catch (err: any) {
-      setError(err.message || 'Failed to load project templates.');
+      setError(err.message || 'Failed to load templates.');
     } finally {
       setIsLoading(false);
     }
@@ -97,10 +85,14 @@ export const ProjectTemplatesPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
-  const handleCreateTemplate = async (name: string) => {
+  const handleCreateSubmit = async (name: string) => {
     if (!projectId) return;
-    const newTmpl = await createTemplate(projectId, { name });
-    // Navigate directly to the designer for the new template
+    const newTmpl = await createTemplate(projectId, {
+      name,
+    });
+    setTemplates((prev) => [newTmpl, ...prev]);
+    setIsCreateOpen(false);
+    // Navigate straight to the designer
     navigate(`/projects/${projectId}/templates/${newTmpl.id}`);
   };
 
@@ -118,472 +110,223 @@ export const ProjectTemplatesPage: React.FC = () => {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'ready':
-        return { bg: 'rgba(16, 185, 129, 0.15)', text: '#34D399', border: '#059669' };
-      case 'configured':
-        return { bg: 'rgba(59, 130, 246, 0.15)', text: '#60A5FA', border: '#2563EB' };
-      default:
-        return { bg: 'rgba(245, 158, 11, 0.15)', text: '#FBBF24', border: '#D97706' };
-    }
-  };
-
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#0B0F19', color: '#F1F5F9', py: 4, px: { xs: 2, sm: 4, md: 6 } }}>
-      {/* Breadcrumb Navigation */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
-        <Breadcrumbs
-          separator={<NavigateNextIcon fontSize="small" sx={{ color: '#475569' }} />}
-          aria-label="breadcrumb"
-        >
-          <Link
-            to="/dashboard"
-            style={{ color: '#94A3B8', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-          >
-            Dashboard
-          </Link>
-          <Typography color="#CBD5E1" fontWeight={500}>
-            {project?.name || 'Project'}
-          </Typography>
-          <Typography color="#6366F1" fontWeight={600}>
-            Templates
-          </Typography>
-        </Breadcrumbs>
-
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate('/dashboard')}
-          sx={{
-            color: '#94A3B8',
-            textTransform: 'none',
-            '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.05)' },
-          }}
-        >
-          Back to Projects
-        </Button>
-      </Box>
-
-      {/* Project Navigation Tabs */}
-      <Box sx={{ borderBottom: '1px solid #1E293B', mb: 3 }}>
-        <Tabs
-          value={0}
-          onChange={(_e, val) => {
-            if (val === 1) navigate(`/projects/${projectId}/datasets`);
-            if (val === 2) navigate(`/projects/${projectId}/certificates`);
-            if (val === 3) navigate(`/projects/${projectId}/email-campaigns`);
-            if (val === 4) navigate(`/projects/${projectId}/analytics`);
-          }}
-          textColor="inherit"
-          TabIndicatorProps={{ sx: { bgcolor: '#6366F1', height: 3, borderRadius: '3px 3px 0 0' } }}
-        >
-
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <LayersIcon fontSize="small" />
-                <span>Templates</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <StorageIcon fontSize="small" />
-                <span>Datasets & Validation</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <WorkspacePremiumIcon fontSize="small" />
-                <span>Certificates</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <EmailIcon fontSize="small" />
-                <span>Email Campaigns</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <AnalyticsIcon fontSize="small" />
-                <span>Analytics</span>
-              </Box>
-            }
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              color: '#94A3B8',
-              '&.Mui-selected': { color: '#6366F1' },
-            }}
-          />
-        </Tabs>
-      </Box>
+    <div className="min-h-screen bg-surface-base text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
+      {/* Tab Navigation */}
+      {projectId && (
+        <ProjectTabBar
+          projectId={projectId}
+          currentTab="templates"
+          projectName={project?.name}
+        />
+      )}
 
       {/* Page Header */}
-      <Box
-        display="flex"
-        flexDirection={{ xs: 'column', sm: 'row' }}
-        justifyContent="space-between"
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        gap={2}
-        mb={4}
-        pb={3}
-        sx={{ borderBottom: '1px solid #1E293B' }}
-      >
-        <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ color: 'white', letterSpacing: '-0.02em' }}>
-            Certificate Templates
-          </Typography>
-          <Typography variant="body1" color="#94A3B8" mt={0.5}>
-            Design, arrange dynamic fields, and configure visual certificate layouts for{' '}
-            <span style={{ color: '#E2E8F0', fontWeight: 600 }}>{project?.name || 'this project'}</span>.
-          </Typography>
-        </Box>
-
-        <Box display="flex" gap={1.5}>
-          <Tooltip title="Refresh list">
-            <IconButton
+      <CFPageHeader
+        title="Certificate Templates"
+        description={`Visual layout engine and canvas coordinate templates for ${
+          project?.name || 'this project'
+        }.`}
+        breadcrumbs={[
+          { label: 'Projects', href: '/dashboard' },
+          { label: project?.name || 'Project', href: `/projects/${projectId}/templates` },
+          { label: 'Templates' },
+        ]}
+        actions={
+          <div className="flex items-center space-x-3">
+            <button
               onClick={loadData}
               disabled={isLoading}
-              sx={{ color: '#94A3B8', border: '1px solid #334155', '&:hover': { color: 'white', bgcolor: '#1E293B' } }}
+              title="Refresh Templates"
+              className="p-2.5 rounded-cf-md bg-surface-card hover:bg-surface-elevated border border-surface-border text-slate-300 hover:text-white transition-all cursor-pointer disabled:opacity-50"
             >
-              <RefreshIcon />
-            </IconButton>
-          </Tooltip>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setIsCreateOpen(true)}
-            sx={{
-              bgcolor: '#6366F1',
-              fontWeight: 600,
-              textTransform: 'none',
-              px: 2.5,
-              py: 1,
-              borderRadius: 2,
-              boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
-              '&:hover': { bgcolor: '#4F46E5' },
-            }}
-          >
-            New Template
-          </Button>
-        </Box>
-      </Box>
+              <Refresh sx={{ fontSize: 20 }} className={isLoading ? 'animate-spin' : ''} />
+            </button>
+
+            <CFButton
+              variant="primary"
+              onClick={() => setIsCreateOpen(true)}
+              icon={<Add sx={{ fontSize: 20 }} />}
+            >
+              Create Template
+            </CFButton>
+          </div>
+        }
+      />
 
       {/* Error Alert */}
       {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 4, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5', border: '1px solid #7F1D1D' }}
-          action={
-            <Button color="inherit" size="small" onClick={loadData}>
-              Retry
-            </Button>
-          }
-        >
-          {error}
-        </Alert>
+        <div className="mb-6 p-4 rounded-cf-md bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-center space-x-3">
+          <WarningAmber sx={{ fontSize: 20 }} />
+          <span>{error}</span>
+        </div>
       )}
 
-      {/* Loading State */}
+      {/* Loading Skeletons */}
       {isLoading && (
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="40vh" flexDirection="column" gap={2}>
-          <CircularProgress size={44} sx={{ color: '#6366F1' }} />
-          <Typography color="#94A3B8">Loading certificate templates...</Typography>
-        </Box>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <CFSkeleton variant="card" height={280} />
+          <CFSkeleton variant="card" height={280} />
+          <CFSkeleton variant="card" height={280} />
+        </div>
       )}
 
       {/* Empty State */}
       {!isLoading && templates.length === 0 && (
-        <Box
-          sx={{
-            py: 10,
-            px: 4,
-            textAlign: 'center',
-            bgcolor: '#131C2E',
-            borderRadius: 4,
-            border: '1px dashed #334155',
-            maxWidth: 600,
-            mx: 'auto',
-            mt: 4,
-          }}
-        >
-          <Box
-            sx={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              bgcolor: 'rgba(99, 102, 241, 0.1)',
-              color: '#6366F1',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mx: 'auto',
-              mb: 2,
-            }}
-          >
-            <DesignServicesIcon sx={{ fontSize: 32 }} />
-          </Box>
-          <Typography variant="h6" fontWeight={700} color="white" gutterBottom>
-            No Certificate Templates Yet
-          </Typography>
-          <Typography variant="body2" color="#94A3B8" mb={3} maxWidth={400} mx="auto">
-            Get started by creating a template. Upload your background design and drag dynamic fields like recipient name, course, and date.
-          </Typography>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setIsCreateOpen(true)}
-            sx={{
-              bgcolor: '#6366F1',
-              fontWeight: 600,
-              textTransform: 'none',
-              px: 3,
-              py: 1.2,
-              borderRadius: 2,
-              '&:hover': { bgcolor: '#4F46E5' },
-            }}
-          >
-            Create First Template
-          </Button>
-        </Box>
+        <CFEmptyState
+          icon={<Layers sx={{ fontSize: 32 }} />}
+          title="No Certificate Templates Created"
+          description="Create your first template to upload a certificate background and configure dynamic text coordinates and QR verification seals."
+          action={
+            <CFButton
+              variant="primary"
+              onClick={() => setIsCreateOpen(true)}
+              icon={<Add sx={{ fontSize: 18 }} />}
+            >
+              Create New Template
+            </CFButton>
+          }
+        />
       )}
 
-      {/* Template Cards Grid */}
+      {/* Templates Grid with 3D Document Tilt Cards */}
       {!isLoading && templates.length > 0 && (
-        <Grid container spacing={3}>
-          {templates.map((template) => {
-            const statusStyle = getStatusColor(template.status);
-            const thumb = thumbnails[template.id];
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {templates.map((tmpl) => {
+            const hasBackground = !!thumbnails[tmpl.id];
+            const width = tmpl.background_width || 1920;
+            const height = tmpl.background_height || 1080;
+            const isLandscape = width >= height;
 
             return (
-              <Grid item xs={12} sm={6} lg={4} key={template.id}>
-                <Card
-                  sx={{
-                    bgcolor: '#131C2E',
-                    color: 'white',
-                    borderRadius: 3,
-                    border: '1px solid #1E293B',
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'all 0.2s ease-in-out',
-                    '&:hover': {
-                      borderColor: '#4F46E5',
-                      transform: 'translateY(-3px)',
-                      boxShadow: '0 12px 24px -10px rgba(0,0,0,0.6)',
-                    },
-                  }}
+              <CFCard
+                key={tmpl.id}
+                enableTilt
+                glowOnHover
+                className="overflow-hidden flex flex-col justify-between group hover:border-brand-light/40"
+              >
+                {/* Thumbnail Preview Area */}
+                <div
+                  onClick={() => navigate(`/projects/${projectId}/templates/${tmpl.id}`)}
+                  className="relative h-44 bg-surface-elevated/40 border-b border-surface-border flex items-center justify-center overflow-hidden cursor-pointer group-hover:bg-surface-elevated/60 transition-colors"
                 >
-                  {/* Thumbnail Banner */}
-                  <Box
-                    sx={{
-                      height: 180,
-                      bgcolor: '#0F172A',
-                      position: 'relative',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      overflow: 'hidden',
-                      borderBottom: '1px solid #1E293B',
-                    }}
-                  >
-                    {thumb ? (
-                      <img
-                        src={thumb}
-                        alt={template.name}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'contain',
-                          padding: '8px',
-                        }}
-                      />
-                    ) : (
-                      <Box textAlign="center" color="#475569">
-                        <DesignServicesIcon sx={{ fontSize: 48, mb: 1, color: '#334155' }} />
-                        <Typography variant="caption" display="block" color="#64748B">
-                          No background uploaded
-                        </Typography>
-                      </Box>
-                    )}
-
-                    {/* Status Badge */}
-                    <Chip
-                      label={template.status.toUpperCase()}
-                      size="small"
-                      sx={{
-                        position: 'absolute',
-                        top: 12,
-                        right: 12,
-                        bgcolor: statusStyle.bg,
-                        color: statusStyle.text,
-                        border: `1px solid ${statusStyle.border}`,
-                        fontWeight: 700,
-                        fontSize: '0.7rem',
-                      }}
+                  {hasBackground ? (
+                    <img
+                      src={thumbnails[tmpl.id]}
+                      alt={tmpl.name}
+                      className="max-h-full max-w-full object-contain p-2 cf-certificate-3d transition-transform duration-300 group-hover:scale-105"
                     />
-                  </Box>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center space-y-2 text-slate-500">
+                      <div className="w-12 h-12 rounded-cf-md bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 group-hover:text-indigo-300 transition-colors">
+                        <DesignServices sx={{ fontSize: 24 }} />
+                      </div>
+                      <span className="text-[11px] font-medium">No background image yet</span>
+                    </div>
+                  )}
 
-                  {/* Card Details */}
-                  <CardContent sx={{ flexGrow: 1, p: 3 }}>
-                    <Typography variant="h6" fontWeight={700} noWrap title={template.name} color="white">
-                      {template.name}
-                    </Typography>
-
-                    <Box display="flex" alignItems="center" gap={2} mt={2} color="#94A3B8">
-                      <Box display="flex" alignItems="center" gap={0.5}>
-                        <LayersIcon sx={{ fontSize: 16, color: '#6366F1' }} />
-                        <Typography variant="caption" fontWeight={600}>
-                          {template.fields?.length || 0} Dynamic Field{(template.fields?.length || 0) === 1 ? '' : 's'}
-                        </Typography>
-                      </Box>
-
-                      {template.background_width && template.background_height && (
-                        <Box display="flex" alignItems="center" gap={0.5}>
-                          <AspectRatioIcon sx={{ fontSize: 16, color: '#38BDF8' }} />
-                          <Typography variant="caption">
-                            {template.background_width} × {template.background_height} px
-                          </Typography>
-                        </Box>
-                      )}
-                    </Box>
-
-                    <Typography variant="caption" display="block" color="#64748B" mt={2}>
-                      Updated {new Date(template.updated_at).toLocaleDateString(undefined, {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </Typography>
-                  </CardContent>
-
-                  {/* Card Actions */}
-                  <CardActions sx={{ px: 3, pb: 3, pt: 0, justifyContent: 'space-between' }}>
-                    <Button
-                      variant="contained"
-                      size="small"
-                      startIcon={<DesignServicesIcon />}
-                      onClick={() => navigate(`/projects/${projectId}/templates/${template.id}`)}
-                      sx={{
-                        bgcolor: '#6366F1',
-                        fontWeight: 600,
-                        textTransform: 'none',
-                        px: 2,
-                        '&:hover': { bgcolor: '#4F46E5' },
-                      }}
+                  {/* Top Status & Aspect Ratio Badges */}
+                  <div className="absolute top-2.5 left-2.5 flex items-center space-x-1.5">
+                    <CFBadge
+                      variant={
+                        tmpl.status === 'ready'
+                          ? 'success'
+                          : tmpl.status === 'configured'
+                          ? 'info'
+                          : 'warning'
+                      }
+                      size="sm"
                     >
-                      Open Designer
-                    </Button>
+                      {tmpl.status}
+                    </CFBadge>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/60 text-slate-300 border border-white/10 flex items-center space-x-1">
+                      <AspectRatio sx={{ fontSize: 12 }} />
+                      <span>{isLandscape ? 'Landscape' : 'Portrait'}</span>
+                    </span>
+                  </div>
+                </div>
 
-                    <Tooltip title="Delete Template">
-                      <IconButton
-                        size="small"
-                        onClick={() => setTemplateToDelete(template)}
-                        sx={{
-                          color: '#EF4444',
-                          bgcolor: 'rgba(239, 68, 68, 0.1)',
-                          '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.2)' },
-                        }}
+                {/* Card Body */}
+                <div className="p-5 space-y-3">
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-white group-hover:text-brand-light transition-colors line-clamp-1">
+                      {tmpl.name}
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      {tmpl.fields?.length || 0} Dynamic {(tmpl.fields?.length || 0) === 1 ? 'Field' : 'Fields'} Configured
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-surface-border flex items-center justify-between text-xs">
+                    <span className="text-slate-400 font-mono text-[11px]">
+                      {width} × {height}px
+                    </span>
+
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => setTemplateToDelete(tmpl)}
+                        title="Delete Template"
+                        className="p-1.5 rounded-cf-sm bg-surface-elevated/60 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
                       >
-                        <DeleteOutlineIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </CardActions>
-                </Card>
-              </Grid>
+                        <DeleteOutline sx={{ fontSize: 18 }} />
+                      </button>
+
+                      <CFButton
+                        variant="primary"
+                        size="sm"
+                        onClick={() => navigate(`/projects/${projectId}/templates/${tmpl.id}`)}
+                        icon={<ArrowRight sx={{ fontSize: 16 }} />}
+                      >
+                        Launch Designer
+                      </CFButton>
+                    </div>
+                  </div>
+                </div>
+              </CFCard>
             );
           })}
-        </Grid>
+        </div>
       )}
 
       {/* Create Template Dialog */}
       <CreateTemplateDialog
         open={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        onSubmit={handleCreateTemplate}
+        onSubmit={handleCreateSubmit}
       />
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog
+      {/* Delete Confirmation Modal */}
+      <CFModal
         open={Boolean(templateToDelete)}
         onClose={() => !isDeleting && setTemplateToDelete(null)}
-        PaperProps={{
-          sx: {
-            bgcolor: '#1E293B',
-            borderRadius: 3,
-            border: '1px solid #334155',
-            color: 'white',
-          },
-        }}
+        title="Delete Certificate Template"
+        maxWidth="sm"
       >
-        <DialogTitle sx={{ fontWeight: 700 }}>Delete Certificate Template</DialogTitle>
-        <DialogContent>
-          <DialogContentText sx={{ color: '#94A3B8' }}>
-            Are you sure you want to delete <strong style={{ color: 'white' }}>{templateToDelete?.name}</strong>?
-            This will permanently remove the template layout, configured fields, and uploaded background image.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button
-            onClick={() => setTemplateToDelete(null)}
-            disabled={isDeleting}
-            sx={{ color: '#94A3B8' }}
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleDeleteConfirm}
-            disabled={isDeleting}
-            variant="contained"
-            sx={{
-              bgcolor: '#EF4444',
-              fontWeight: 600,
-              textTransform: 'none',
-              '&:hover': { bgcolor: '#DC2626' },
-            }}
-          >
-            {isDeleting ? <CircularProgress size={20} sx={{ color: 'white' }} /> : 'Delete Permanently'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+        <div className="space-y-4">
+          <p className="text-sm text-slate-300">
+            Are you sure you want to delete <strong className="text-white">{templateToDelete?.name}</strong>?
+            This will permanently remove the template canvas config, uploaded background asset, and all field coordinates.
+          </p>
+
+          <div className="pt-4 border-t border-surface-border flex items-center justify-end space-x-3">
+            <CFButton
+              variant="ghost"
+              onClick={() => setTemplateToDelete(null)}
+              disabled={isDeleting}
+            >
+              Cancel
+            </CFButton>
+            <CFButton
+              variant="danger"
+              onClick={handleDeleteConfirm}
+              loading={isDeleting}
+            >
+              Delete Permanently
+            </CFButton>
+          </div>
+        </div>
+      </CFModal>
+    </div>
   );
 };
+export default ProjectTemplatesPage;

@@ -4,14 +4,11 @@ import {
   Box,
   Container,
   Typography,
-  Paper,
   TextField,
-  Button,
-  CircularProgress,
-  Stack,
-  Divider,
   InputAdornment,
   Alert,
+  Stack,
+  Divider,
 } from '@mui/material';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
@@ -26,6 +23,8 @@ import BadgeIcon from '@mui/icons-material/Badge';
 
 import { verifyCertificatePublicly } from '../../services/verificationService';
 import { PublicVerificationResponse } from '../../types/verification';
+import { CFButton } from '../../components/ui/CFButton';
+import { CFCard } from '../../components/ui/CFCard';
 
 export const PublicVerificationPage: React.FC = () => {
   const { verificationCode: paramCode } = useParams<{ verificationCode?: string }>();
@@ -72,106 +71,88 @@ export const PublicVerificationPage: React.FC = () => {
     <Box
       sx={{
         minHeight: '100vh',
-        bgcolor: '#0B0F19',
-        color: '#F8FAFC',
+        bgcolor: 'var(--cf-bg)',
+        color: 'var(--cf-text-primary)',
         py: { xs: 4, md: 8 },
         px: 2,
-        backgroundImage: 'radial-gradient(ellipse at 50% 10%, rgba(99, 102, 241, 0.12) 0%, transparent 60%)',
+        backgroundImage: 'radial-gradient(ellipse at 50% 10%, rgba(99, 102, 241, 0.15) 0%, transparent 60%)',
       }}
     >
       <Container maxWidth="md">
         {/* Brand Header */}
         <Box textAlign="center" mb={{ xs: 4, md: 6 }}>
           <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="center" mb={1}>
-            <WorkspacePremiumIcon sx={{ fontSize: 36, color: '#6366F1' }} />
-            <Typography variant="h4" fontWeight={800} letterSpacing="-0.02em">
-              Certificate<span style={{ color: '#6366F1' }}>Flow</span>
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+              <WorkspacePremiumIcon sx={{ fontSize: 24, color: 'white' }} />
+            </div>
+            <Typography variant="h4" fontWeight={800} letterSpacing="-0.02em" color="white">
+              Certificate<span style={{ color: 'var(--cf-accent-primary)' }}>Flow</span>
             </Typography>
           </Stack>
-          <Typography variant="subtitle1" color="#94A3B8" fontWeight={500}>
-            Official Public Certificate Verification Portal
+          <Typography variant="subtitle1" color="var(--cf-text-muted)" fontWeight={500}>
+            Official Cryptographic Certificate Verification Portal
           </Typography>
         </Box>
 
         {/* Verification Code Search Input */}
-        <Paper
-          elevation={0}
-          component="form"
-          onSubmit={handleSubmit}
-          sx={{
-            p: 2,
-            mb: 4,
-            bgcolor: '#131C2E',
-            border: '1px solid #1E293B',
-            borderRadius: 3,
-            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.3)',
-          }}
-        >
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
-            <TextField
-              fullWidth
-              size="medium"
-              placeholder="Enter Certificate Verification Code (e.g., CF-XXXXXXXX)"
-              value={inputCode}
-              onChange={(e) => setInputCode(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <QrCodeScannerIcon sx={{ color: '#6366F1' }} />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  bgcolor: '#0B0F19',
-                  borderRadius: 2,
-                  color: 'white',
-                  fontFamily: 'monospace',
-                  letterSpacing: '0.05em',
-                  fontWeight: 600,
-                  '& fieldset': { borderColor: '#334155' },
-                  '&:hover fieldset': { borderColor: '#6366F1' },
-                  '&.Mui-focused fieldset': { borderColor: '#6366F1' },
-                },
-              }}
-            />
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={loading || !inputCode.trim()}
-              startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <SearchIcon />}
-              sx={{
-                px: 4,
-                py: 1.6,
-                minWidth: { xs: '100%', sm: 140 },
-                borderRadius: 2,
-                bgcolor: '#6366F1',
-                fontWeight: 700,
-                textTransform: 'none',
-                fontSize: '0.95rem',
-                '&:hover': { bgcolor: '#4F46E5' },
-              }}
-            >
-              {loading ? 'Verifying' : 'Verify'}
-            </Button>
-          </Stack>
-        </Paper>
+        <CFCard className="p-3 mb-6">
+          <form onSubmit={handleSubmit}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+              <TextField
+                fullWidth
+                size="medium"
+                placeholder="Enter Verification Code (e.g., CF-XXXXXXXX)"
+                value={inputCode}
+                onChange={(e) => setInputCode(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <QrCodeScannerIcon sx={{ color: 'var(--cf-accent-primary)' }} />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    bgcolor: 'rgba(8, 9, 13, 0.7)',
+                    borderRadius: '10px',
+                    color: 'white',
+                    fontFamily: 'monospace',
+                    letterSpacing: '0.05em',
+                    fontWeight: 600,
+                    '& fieldset': { borderColor: 'var(--cf-border)' },
+                    '&:hover fieldset': { borderColor: 'var(--cf-accent-primary)' },
+                    '&.Mui-focused fieldset': { borderColor: 'var(--cf-accent-primary)' },
+                  },
+                }}
+              />
+              <CFButton
+                type="submit"
+                variant="primary"
+                disabled={loading || !inputCode.trim()}
+                loading={loading}
+                startIcon={<SearchIcon />}
+                className="min-w-[140px] py-3 text-sm font-bold w-full sm:w-auto"
+              >
+                Verify
+              </CFButton>
+            </Stack>
+          </form>
+        </CFCard>
 
         {/* Error Alert */}
         {errorMessage && (
-          <Alert severity="error" sx={{ mb: 4, borderRadius: 2, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#F87171' }}>
+          <Alert
+            severity="error"
+            sx={{
+              mb: 4,
+              borderRadius: '12px',
+              bgcolor: 'rgba(239, 68, 68, 0.1)',
+              color: '#F87171',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+            }}
+          >
             {errorMessage}
           </Alert>
-        )}
-
-        {/* Loading Skeleton / Spinner */}
-        {loading && (
-          <Box textAlign="center" py={8}>
-            <CircularProgress size={48} sx={{ color: '#6366F1', mb: 2 }} />
-            <Typography variant="body1" color="#94A3B8" fontWeight={500}>
-              Verifying cryptographic authenticity with secure registry...
-            </Typography>
-          </Box>
         )}
 
         {/* Verification Result Cards */}
@@ -179,37 +160,33 @@ export const PublicVerificationPage: React.FC = () => {
           <Box>
             {/* STATE 1: VALID */}
             {result.status === 'valid' && result.certificate && (
-              <Paper
-                elevation={0}
-                sx={{
-                  p: { xs: 3, sm: 5 },
-                  bgcolor: '#131C2E',
-                  border: '1px solid #10B981',
-                  borderRadius: 4,
-                  boxShadow: '0 20px 40px -15px rgba(16, 185, 129, 0.2)',
-                  position: 'relative',
-                  overflow: 'hidden',
-                }}
+              <CFCard
+                enableTilt
+                className="p-6 md:p-8 border-emerald-500/40 bg-emerald-950/10 shadow-[0_20px_50px_-15px_rgba(16,185,129,0.2)] relative overflow-hidden"
               >
                 {/* Status Banner */}
                 <Box textAlign="center" mb={4}>
-                  <VerifiedIcon sx={{ fontSize: 64, color: '#10B981', mb: 1 }} />
-                  <Typography variant="h5" fontWeight={800} color="#10B981" letterSpacing="-0.01em">
+                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto mb-3 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                    <VerifiedIcon sx={{ fontSize: 40, color: '#34D399' }} />
+                  </div>
+                  <Typography variant="h5" fontWeight={800} color="#34D399" letterSpacing="-0.01em">
                     CERTIFICATE AUTHENTIC & VALID
                   </Typography>
-                  <Typography variant="body2" color="#94A3B8" mt={0.5}>
-                    This certificate has been issued and verified via CertificateFlow registry.
+                  <Typography variant="body2" color="var(--cf-text-muted)" mt={0.5}>
+                    This credential has been verified against the immutable CertificateFlow registry.
                   </Typography>
                 </Box>
 
-                <Divider sx={{ borderColor: '#1E293B', mb: 4 }} />
+                <Divider sx={{ borderColor: 'var(--cf-border)', mb: 4 }} />
 
                 {/* Certificate Details Grid */}
                 <Stack spacing={3}>
                   <Box display="flex" alignItems="center" gap={2}>
-                    <BadgeIcon sx={{ color: '#6366F1', fontSize: 28 }} />
+                    <div className="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
+                      <BadgeIcon />
+                    </div>
                     <Box>
-                      <Typography variant="caption" color="#64748B" fontWeight={700} textTransform="uppercase">
+                      <Typography variant="caption" color="var(--cf-text-muted)" fontWeight={700} textTransform="uppercase">
                         Recipient Name
                       </Typography>
                       <Typography variant="h6" fontWeight={700} color="white">
@@ -219,9 +196,11 @@ export const PublicVerificationPage: React.FC = () => {
                   </Box>
 
                   <Box display="flex" alignItems="center" gap={2}>
-                    <SchoolIcon sx={{ color: '#38BDF8', fontSize: 28 }} />
+                    <div className="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
+                      <SchoolIcon />
+                    </div>
                     <Box>
-                      <Typography variant="caption" color="#64748B" fontWeight={700} textTransform="uppercase">
+                      <Typography variant="caption" color="var(--cf-text-muted)" fontWeight={700} textTransform="uppercase">
                         Course / Program
                       </Typography>
                       <Typography variant="h6" fontWeight={600} color="#E2E8F0">
@@ -232,9 +211,11 @@ export const PublicVerificationPage: React.FC = () => {
 
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} justifyContent="space-between">
                     <Box display="flex" alignItems="center" gap={2}>
-                      <BusinessIcon sx={{ color: '#F59E0B', fontSize: 28 }} />
+                      <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+                        <BusinessIcon />
+                      </div>
                       <Box>
-                        <Typography variant="caption" color="#64748B" fontWeight={700} textTransform="uppercase">
+                        <Typography variant="caption" color="var(--cf-text-muted)" fontWeight={700} textTransform="uppercase">
                           Issuing Organization
                         </Typography>
                         <Typography variant="body1" fontWeight={600} color="#CBD5E1">
@@ -245,9 +226,11 @@ export const PublicVerificationPage: React.FC = () => {
 
                     {result.certificate.issue_date && (
                       <Box display="flex" alignItems="center" gap={2}>
-                        <CalendarMonthIcon sx={{ color: '#A855F7', fontSize: 28 }} />
+                        <div className="p-2.5 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400">
+                          <CalendarMonthIcon />
+                        </div>
                         <Box>
-                          <Typography variant="caption" color="#64748B" fontWeight={700} textTransform="uppercase">
+                          <Typography variant="caption" color="var(--cf-text-muted)" fontWeight={700} textTransform="uppercase">
                             Issue Date
                           </Typography>
                           <Typography variant="body1" fontWeight={600} color="#CBD5E1">
@@ -261,9 +244,9 @@ export const PublicVerificationPage: React.FC = () => {
                   <Box
                     sx={{
                       p: 2,
-                      bgcolor: '#0B0F19',
-                      borderRadius: 2,
-                      border: '1px solid #1E293B',
+                      bgcolor: 'rgba(8, 9, 13, 0.7)',
+                      borderRadius: '12px',
+                      border: '1px solid var(--cf-border)',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -271,7 +254,7 @@ export const PublicVerificationPage: React.FC = () => {
                       gap: 1,
                     }}
                   >
-                    <Typography variant="caption" color="#64748B" fontWeight={600}>
+                    <Typography variant="caption" color="var(--cf-text-muted)" fontWeight={600}>
                       Official Certificate ID:
                     </Typography>
                     <Typography variant="body2" fontFamily="monospace" fontWeight={700} color="#38BDF8">
@@ -279,23 +262,15 @@ export const PublicVerificationPage: React.FC = () => {
                     </Typography>
                   </Box>
                 </Stack>
-              </Paper>
+              </CFCard>
             )}
 
             {/* STATE 2: REVOKED */}
             {result.status === 'revoked' && (
-              <Paper
-                elevation={0}
-                sx={{
-                  p: { xs: 3, sm: 5 },
-                  bgcolor: '#131C2E',
-                  border: '1px solid #EF4444',
-                  borderRadius: 4,
-                  boxShadow: '0 20px 40px -15px rgba(239, 68, 68, 0.2)',
-                  textAlign: 'center',
-                }}
-              >
-                <WarningAmberIcon sx={{ fontSize: 64, color: '#EF4444', mb: 1 }} />
+              <CFCard className="p-6 md:p-8 border-rose-500/40 bg-rose-950/10 text-center">
+                <div className="w-16 h-16 rounded-full bg-rose-500/20 border border-rose-500/30 flex items-center justify-center mx-auto mb-3">
+                  <WarningAmberIcon sx={{ fontSize: 40, color: '#EF4444' }} />
+                </div>
                 <Typography variant="h5" fontWeight={800} color="#EF4444" letterSpacing="-0.01em">
                   CERTIFICATE REVOKED
                 </Typography>
@@ -308,9 +283,9 @@ export const PublicVerificationPage: React.FC = () => {
                     sx={{
                       mt: 3,
                       p: 2,
-                      bgcolor: 'rgba(239, 68, 68, 0.08)',
-                      borderRadius: 2,
-                      border: '1px solid rgba(239, 68, 68, 0.2)',
+                      bgcolor: 'rgba(239, 68, 68, 0.1)',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(239, 68, 68, 0.3)',
                       textAlign: 'left',
                     }}
                   >
@@ -324,65 +299,44 @@ export const PublicVerificationPage: React.FC = () => {
                 )}
 
                 {result.revoked_at && (
-                  <Typography variant="caption" color="#64748B" display="block" mt={2}>
+                  <Typography variant="caption" color="var(--cf-text-muted)" display="block" mt={2}>
                     Revoked on: {new Date(result.revoked_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}
                   </Typography>
                 )}
-              </Paper>
+              </CFCard>
             )}
 
             {/* STATE 3: NOT FOUND */}
             {result.status === 'not_found' && (
-              <Paper
-                elevation={0}
-                sx={{
-                  p: { xs: 3, sm: 5 },
-                  bgcolor: '#131C2E',
-                  border: '1px solid #334155',
-                  borderRadius: 4,
-                  textAlign: 'center',
-                }}
-              >
-                <HelpOutlineIcon sx={{ fontSize: 64, color: '#94A3B8', mb: 1 }} />
-                <Typography variant="h5" fontWeight={800} color="#F1F5F9">
+              <CFCard className="p-8 text-center border-dashed">
+                <HelpOutlineIcon sx={{ fontSize: 52, color: 'var(--cf-text-muted)', mb: 1.5 }} />
+                <Typography variant="h5" fontWeight={800} color="white">
                   CERTIFICATE NOT FOUND
                 </Typography>
-                <Typography variant="body1" color="#94A3B8" mt={1}>
-                  The verification code could not be found in our official registry.
+                <Typography variant="body2" color="var(--cf-text-muted)" mt={1} maxWidth={400} mx="auto">
+                  The verification code could not be found in our official registry. Please check the code or scan a valid QR code.
                 </Typography>
-                <Typography variant="body2" color="#64748B" mt={1}>
-                  Please verify that you entered the code accurately or scanned a valid CertificateFlow QR code.
-                </Typography>
-              </Paper>
+              </CFCard>
             )}
 
             {/* STATE 4: INVALID */}
             {result.status === 'invalid' && (
-              <Paper
-                elevation={0}
-                sx={{
-                  p: { xs: 3, sm: 5 },
-                  bgcolor: '#131C2E',
-                  border: '1px solid #EF4444',
-                  borderRadius: 4,
-                  textAlign: 'center',
-                }}
-              >
-                <WarningAmberIcon sx={{ fontSize: 64, color: '#F87171', mb: 1 }} />
+              <CFCard className="p-8 text-center border-rose-500/30">
+                <WarningAmberIcon sx={{ fontSize: 52, color: '#F87171', mb: 1.5 }} />
                 <Typography variant="h5" fontWeight={800} color="#F87171">
                   INVALID VERIFICATION CODE
                 </Typography>
-                <Typography variant="body1" color="#CBD5E1" mt={1}>
+                <Typography variant="body2" color="var(--cf-text-muted)" mt={1}>
                   The format of the verification code is invalid.
                 </Typography>
-              </Paper>
+              </CFCard>
             )}
           </Box>
         )}
 
         {/* Footer info */}
         <Box textAlign="center" mt={8}>
-          <Typography variant="caption" color="#475569">
+          <Typography variant="caption" color="var(--cf-text-muted)">
             Protected by CertificateFlow Cryptographic Verification Engine &copy; {new Date().getFullYear()}
           </Typography>
         </Box>
@@ -390,3 +344,4 @@ export const PublicVerificationPage: React.FC = () => {
     </Box>
   );
 };
+export default PublicVerificationPage;

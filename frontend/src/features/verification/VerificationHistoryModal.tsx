@@ -13,9 +13,7 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Chip,
   IconButton,
-  Button,
   CircularProgress,
   Stack,
   Alert,
@@ -27,6 +25,8 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import KeyboardIcon from '@mui/icons-material/Keyboard';
 import ApiIcon from '@mui/icons-material/Api';
+import { CFBadge } from '../../components/ui/CFBadge';
+import { CFButton } from '../../components/ui/CFButton';
 
 import { Certificate } from '../../types/certificate';
 import { VerificationLog } from '../../types/verification';
@@ -79,73 +79,25 @@ export const VerificationHistoryModal: React.FC<VerificationHistoryModalProps> =
 
   const totalPages = Math.ceil(total / pageSize);
 
-  const getResultChip = (result: string) => {
+  const getResultBadge = (result: string) => {
     switch (result.toLowerCase()) {
       case 'valid':
-        return (
-          <Chip
-            label="VALID"
-            size="small"
-            sx={{
-              bgcolor: 'rgba(16, 185, 129, 0.15)',
-              color: '#34D399',
-              border: '1px solid #059669',
-              fontWeight: 700,
-              fontSize: '0.65rem',
-            }}
-          />
-        );
+        return <CFBadge variant="success" label="VALID" size="sm" dot />;
       case 'revoked':
-        return (
-          <Chip
-            label="REVOKED"
-            size="small"
-            sx={{
-              bgcolor: 'rgba(239, 68, 68, 0.15)',
-              color: '#F87171',
-              border: '1px solid #DC2626',
-              fontWeight: 700,
-              fontSize: '0.65rem',
-            }}
-          />
-        );
+        return <CFBadge variant="danger" label="REVOKED" size="sm" dot />;
       case 'not_found':
-        return (
-          <Chip
-            label="NOT FOUND"
-            size="small"
-            sx={{
-              bgcolor: 'rgba(148, 163, 184, 0.15)',
-              color: '#94A3B8',
-              border: '1px solid #475569',
-              fontWeight: 700,
-              fontSize: '0.65rem',
-            }}
-          />
-        );
+        return <CFBadge variant="neutral" label="NOT FOUND" size="sm" />;
       default:
-        return (
-          <Chip
-            label={result.toUpperCase()}
-            size="small"
-            sx={{
-              bgcolor: 'rgba(245, 158, 11, 0.15)',
-              color: '#FBBF24',
-              border: '1px solid #D97706',
-              fontWeight: 700,
-              fontSize: '0.65rem',
-            }}
-          />
-        );
+        return <CFBadge variant="warning" label={result.toUpperCase()} size="sm" />;
     }
   };
 
   const getMethodIcon = (method: string) => {
     if (method === 'qr') {
       return (
-        <Stack direction="row" spacing={0.5} alignItems="center">
+        <Stack direction="row" spacing={1} alignItems="center">
           <QrCode2Icon sx={{ fontSize: 16, color: '#38BDF8' }} />
-          <Typography variant="caption" color="#38BDF8" fontWeight={600}>
+          <Typography variant="caption" sx={{ color: '#38BDF8', fontWeight: 600 }}>
             QR Scan
           </Typography>
         </Stack>
@@ -153,19 +105,19 @@ export const VerificationHistoryModal: React.FC<VerificationHistoryModalProps> =
     }
     if (method === 'code') {
       return (
-        <Stack direction="row" spacing={0.5} alignItems="center">
+        <Stack direction="row" spacing={1} alignItems="center">
           <KeyboardIcon sx={{ fontSize: 16, color: '#A855F7' }} />
-          <Typography variant="caption" color="#A855F7" fontWeight={600}>
+          <Typography variant="caption" sx={{ color: '#A855F7', fontWeight: 600 }}>
             Manual Code
           </Typography>
         </Stack>
       );
     }
     return (
-      <Stack direction="row" spacing={0.5} alignItems="center">
+      <Stack direction="row" spacing={1} alignItems="center">
         <ApiIcon sx={{ fontSize: 16, color: '#94A3B8' }} />
-        <Typography variant="caption" color="#94A3B8" fontWeight={600}>
-          API
+        <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600 }}>
+          Direct API
         </Typography>
       </Stack>
     );
@@ -179,48 +131,56 @@ export const VerificationHistoryModal: React.FC<VerificationHistoryModalProps> =
       fullWidth
       PaperProps={{
         sx: {
-          bgcolor: '#131C2E',
+          bgcolor: 'rgba(15, 23, 42, 0.95)',
+          backdropFilter: 'blur(20px)',
           color: 'white',
           borderRadius: 3,
-          border: '1px solid #1E293B',
-          boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
         },
       }}
     >
-      <DialogTitle sx={{ m: 0, p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <DialogTitle sx={{ m: 0, p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <HistoryIcon sx={{ color: '#38BDF8' }} />
-          <Typography variant="h6" fontWeight={700}>
-            Verification Audit Log — {certificate.recipient_name}
-          </Typography>
+          <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+            <HistoryIcon sx={{ fontSize: 18 }} />
+          </div>
+          <div>
+            <Typography variant="subtitle1" fontWeight={700} sx={{ color: '#F1F5F9', letterSpacing: '-0.01em' }}>
+              Verification Audit Trail
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#94A3B8' }}>
+              Recipient: <span className="text-white font-medium">{certificate.recipient_name}</span> &bull; {certificate.certificate_id}
+            </Typography>
+          </div>
         </Stack>
-        <IconButton onClick={onClose} size="small" sx={{ color: '#94A3B8' }}>
+        <IconButton onClick={onClose} size="small" sx={{ color: '#94A3B8', '&:hover': { color: '#F8FAFC' } }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={{ borderColor: '#1E293B', p: 3 }}>
+      <DialogContent sx={{ p: 3 }}>
         {errorMsg && (
-          <Alert severity="error" sx={{ mb: 3, borderRadius: 2, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#F87171' }}>
+          <Alert severity="error" sx={{ mb: 3, borderRadius: 2, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#F87171', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
             {errorMsg}
           </Alert>
         )}
 
-        <TableContainer component={Paper} sx={{ bgcolor: '#0B0F19', borderRadius: 2, border: '1px solid #1E293B' }}>
+        <TableContainer component={Paper} sx={{ bgcolor: 'rgba(2, 6, 23, 0.6)', borderRadius: 2, border: '1px solid rgba(255, 255, 255, 0.08)', boxShadow: 'none' }}>
           <Table size="small">
             <TableHead>
-              <TableRow>
-                <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableRow sx={{ bgcolor: 'rgba(255, 255, 255, 0.02)' }}>
+                <TableCell sx={{ color: '#94A3B8', fontWeight: 600, fontSize: '0.75rem', borderColor: 'rgba(255, 255, 255, 0.06)', py: 1.5 }}>
                   TIMESTAMP
                 </TableCell>
-                <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+                <TableCell sx={{ color: '#94A3B8', fontWeight: 600, fontSize: '0.75rem', borderColor: 'rgba(255, 255, 255, 0.06)', py: 1.5 }}>
                   RESULT
                 </TableCell>
-                <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+                <TableCell sx={{ color: '#94A3B8', fontWeight: 600, fontSize: '0.75rem', borderColor: 'rgba(255, 255, 255, 0.06)', py: 1.5 }}>
                   METHOD
                 </TableCell>
-                <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
-                  USER AGENT
+                <TableCell sx={{ color: '#94A3B8', fontWeight: 600, fontSize: '0.75rem', borderColor: 'rgba(255, 255, 255, 0.06)', py: 1.5 }}>
+                  CLIENT / USER AGENT
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -228,31 +188,31 @@ export const VerificationHistoryModal: React.FC<VerificationHistoryModalProps> =
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={4} align="center" sx={{ py: 6, borderColor: '#1E293B' }}>
-                    <CircularProgress size={30} sx={{ color: '#6366F1', mb: 1 }} />
-                    <Typography variant="body2" color="#94A3B8">
-                      Loading verification history...
+                  <TableCell colSpan={4} align="center" sx={{ py: 6, borderColor: 'rgba(255, 255, 255, 0.06)' }}>
+                    <CircularProgress size={28} sx={{ color: '#6366F1', mb: 1.5 }} />
+                    <Typography variant="body2" sx={{ color: '#94A3B8', fontSize: '0.8rem' }}>
+                      Retrieving cryptographic verification logs...
                     </Typography>
                   </TableCell>
                 </TableRow>
               ) : logs.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} align="center" sx={{ py: 6, borderColor: '#1E293B' }}>
-                    <Typography variant="body2" color="#94A3B8">
-                      No verification attempts recorded for this certificate yet.
+                  <TableCell colSpan={4} align="center" sx={{ py: 6, borderColor: 'rgba(255, 255, 255, 0.06)' }}>
+                    <Typography variant="body2" sx={{ color: '#94A3B8', fontSize: '0.85rem' }}>
+                      No public verification attempts recorded for this credential yet.
                     </Typography>
                   </TableCell>
                 </TableRow>
               ) : (
                 logs.map((log) => (
-                  <TableRow key={log.id} sx={{ borderColor: '#1E293B' }}>
-                    <TableCell sx={{ color: '#CBD5E1', fontSize: '0.8rem', borderColor: '#1E293B' }}>
+                  <TableRow key={log.id} sx={{ '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' }, borderColor: 'rgba(255, 255, 255, 0.06)' }}>
+                    <TableCell sx={{ color: '#CBD5E1', fontSize: '0.8rem', borderColor: 'rgba(255, 255, 255, 0.06)' }}>
                       {new Date(log.verified_at).toLocaleString()}
                     </TableCell>
-                    <TableCell sx={{ borderColor: '#1E293B' }}>{getResultChip(log.verification_result)}</TableCell>
-                    <TableCell sx={{ borderColor: '#1E293B' }}>{getMethodIcon(log.verification_method)}</TableCell>
-                    <TableCell sx={{ color: '#64748B', fontSize: '0.75rem', borderColor: '#1E293B', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {log.user_agent || 'Unknown'}
+                    <TableCell sx={{ borderColor: 'rgba(255, 255, 255, 0.06)' }}>{getResultBadge(log.verification_result)}</TableCell>
+                    <TableCell sx={{ borderColor: 'rgba(255, 255, 255, 0.06)' }}>{getMethodIcon(log.verification_method)}</TableCell>
+                    <TableCell sx={{ color: '#64748B', fontSize: '0.75rem', borderColor: 'rgba(255, 255, 255, 0.06)', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {log.user_agent || 'Unknown Client'}
                     </TableCell>
                   </TableRow>
                 ))
@@ -263,27 +223,27 @@ export const VerificationHistoryModal: React.FC<VerificationHistoryModalProps> =
 
         {/* Pagination */}
         {total > pageSize && (
-          <Box display="flex" justifyContent="space-between" alignItems="center" mt={2}>
-            <Typography variant="caption" color="#94A3B8">
-              Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
+          <Box display="flex" justifyContent="space-between" alignItems="center" mt={2.5}>
+            <Typography variant="caption" sx={{ color: '#94A3B8' }}>
+              Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total} events
             </Typography>
-            <Stack direction="row" spacing={1}>
+            <Stack direction="row" spacing={1} alignItems="center">
               <IconButton
                 size="small"
                 disabled={page <= 1 || loading}
                 onClick={() => fetchLogs(page - 1)}
-                sx={{ color: '#94A3B8', border: '1px solid #334155' }}
+                sx={{ color: '#94A3B8', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: 1.5, '&:disabled': { opacity: 0.3 } }}
               >
                 <NavigateBeforeIcon fontSize="small" />
               </IconButton>
-              <Typography variant="caption" color="white" alignSelf="center">
+              <Typography variant="caption" sx={{ color: '#F1F5F9', fontWeight: 600, px: 0.5 }}>
                 {page} / {totalPages}
               </Typography>
               <IconButton
                 size="small"
                 disabled={page >= totalPages || loading}
                 onClick={() => fetchLogs(page + 1)}
-                sx={{ color: '#94A3B8', border: '1px solid #334155' }}
+                sx={{ color: '#94A3B8', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: 1.5, '&:disabled': { opacity: 0.3 } }}
               >
                 <NavigateNextIcon fontSize="small" />
               </IconButton>
@@ -292,10 +252,10 @@ export const VerificationHistoryModal: React.FC<VerificationHistoryModalProps> =
         )}
       </DialogContent>
 
-      <DialogActions sx={{ p: 2, borderColor: '#1E293B' }}>
-        <Button onClick={onClose} sx={{ color: '#94A3B8', textTransform: 'none' }}>
+      <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+        <CFButton variant="ghost" size="sm" onClick={onClose}>
           Close
-        </Button>
+        </CFButton>
       </DialogActions>
     </Dialog>
   );

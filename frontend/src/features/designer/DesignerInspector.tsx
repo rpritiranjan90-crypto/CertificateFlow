@@ -1,27 +1,15 @@
 import React from 'react';
 import {
-  Box,
-  Typography,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Slider,
-  ToggleButton,
-  ToggleButtonGroup,
-  Button,
-  Divider,
-  Grid,
-} from '@mui/material';
-import FormatBoldIcon from '@mui/icons-material/FormatBold';
-import FormatItalicIcon from '@mui/icons-material/FormatItalic';
-import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft';
-import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter';
-import FormatAlignRightIcon from '@mui/icons-material/FormatAlignRight';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import TuneIcon from '@mui/icons-material/Tune';
-import LayersClearIcon from '@mui/icons-material/LayersClear';
+  FormatBold,
+  FormatItalic,
+  FormatAlignLeft,
+  FormatAlignCenter,
+  FormatAlignRight,
+  DeleteOutline,
+  Tune,
+  LayersClear,
+} from '@mui/icons-material';
+import { CFButton, CFBadge } from '@/components/ui';
 
 import { TemplateField, TypographyConfig } from '../../types/template';
 
@@ -48,11 +36,11 @@ const PRESET_COLORS = [
   '#1E293B',
   '#475569',
   '#6366F1',
-  '#3B82F6',
-  '#059669',
-  '#D97706',
-  '#DC2626',
-  '#7C3AED',
+  '#06B6D4',
+  '#10B981',
+  '#F59E0B',
+  '#EF4444',
+  '#A855F7',
   '#FFFFFF',
 ];
 
@@ -64,30 +52,15 @@ export const DesignerInspector: React.FC<DesignerInspectorProps> = ({
 }) => {
   if (!selectedField) {
     return (
-      <Box
-        sx={{
-          width: 320,
-          bgcolor: '#0F172A',
-          borderLeft: '1px solid #1E293B',
-          height: 'calc(100vh - 64px)',
-          p: 3,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          color: '#64748B',
-          flexShrink: 0,
-        }}
-      >
-        <LayersClearIcon sx={{ fontSize: 44, mb: 2, color: '#334155' }} />
-        <Typography variant="subtitle2" fontWeight={700} color="#94A3B8" gutterBottom>
-          No Field Selected
-        </Typography>
-        <Typography variant="caption" maxWidth={220}>
-          Click any dynamic field on the canvas or layer list to customize its font, size, color, and coordinates.
-        </Typography>
-      </Box>
+      <aside className="w-80 cf-glass border-l border-surface-border h-[calc(100vh-64px)] p-6 flex flex-col items-center justify-center text-center flex-shrink-0 z-10 select-none">
+        <div className="w-12 h-12 rounded-cf-md bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mb-3">
+          <LayersClear sx={{ fontSize: 24 }} />
+        </div>
+        <h3 className="text-sm font-bold text-slate-300">No Layer Selected</h3>
+        <p className="text-xs text-slate-500 mt-1 max-w-[200px] leading-relaxed">
+          Select any text field or QR placeholder on the canvas to configure typography and coordinates.
+        </p>
+      </aside>
     );
   }
 
@@ -96,296 +69,207 @@ export const DesignerInspector: React.FC<DesignerInspectorProps> = ({
   const isItalic = typo.font_style === 'italic';
 
   return (
-    <Box
-      sx={{
-        width: 320,
-        bgcolor: '#0F172A',
-        borderLeft: '1px solid #1E293B',
-        height: 'calc(100vh - 64px)',
-        overflowY: 'auto',
-        p: 2.5,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2.5,
-        flexShrink: 0,
-      }}
-    >
+    <aside className="w-80 cf-glass border-l border-surface-border h-[calc(100vh-64px)] overflow-y-auto p-4 flex flex-col gap-5 flex-shrink-0 z-10 select-none">
       {/* Header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between">
-        <Box display="flex" alignItems="center" gap={1}>
-          <TuneIcon sx={{ fontSize: 18, color: '#6366F1' }} />
-          <Typography variant="subtitle2" fontWeight={700} color="white">
-            Field Properties
-          </Typography>
-        </Box>
-        <Typography variant="caption" color="#6366F1" fontWeight={600}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <div className="p-1.5 rounded-cf-sm bg-brand-primary/10 text-brand-light border border-brand-primary/20">
+            <Tune sx={{ fontSize: 16 }} />
+          </div>
+          <h3 className="text-xs font-bold text-white uppercase tracking-wider">Field Properties</h3>
+        </div>
+        <CFBadge variant="brand" size="sm">
           {selectedField.field_key}
-        </Typography>
-      </Box>
+        </CFBadge>
+      </div>
 
       {/* 1. Label & Sample Text */}
-      <Box display="flex" flexDirection="column" gap={1.5}>
-        <TextField
-          label="Label / Name"
-          size="small"
-          value={selectedField.label || ''}
-          onChange={(e) => onUpdateField({ label: e.target.value })}
-          sx={{
-            '& .MuiOutlinedInput-root': { color: 'white', bgcolor: '#131C2E', '& fieldset': { borderColor: '#334155' } },
-            '& .MuiInputLabel-root': { color: '#94A3B8' },
-          }}
-        />
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <label className="block text-[11px] font-semibold text-slate-300">Field Label</label>
+          <input
+            type="text"
+            value={selectedField.label || ''}
+            onChange={(e) => onUpdateField({ label: e.target.value })}
+            className="w-full px-3 py-2 rounded-cf-sm cf-glass-input text-xs text-slate-100 placeholder-slate-500"
+          />
+        </div>
 
-        <TextField
-          label="Sample / Default Text"
-          size="small"
-          value={selectedField.default_text || ''}
-          onChange={(e) => onUpdateField({ default_text: e.target.value })}
-          placeholder={`{{${selectedField.field_key}}}`}
-          sx={{
-            '& .MuiOutlinedInput-root': { color: 'white', bgcolor: '#131C2E', '& fieldset': { borderColor: '#334155' } },
-            '& .MuiInputLabel-root': { color: '#94A3B8' },
-          }}
-        />
-      </Box>
+        <div className="space-y-1">
+          <label className="block text-[11px] font-semibold text-slate-300">Sample Text</label>
+          <input
+            type="text"
+            value={selectedField.default_text || ''}
+            onChange={(e) => onUpdateField({ default_text: e.target.value })}
+            placeholder={`{{${selectedField.field_key}}}`}
+            className="w-full px-3 py-2 rounded-cf-sm cf-glass-input text-xs text-slate-100 placeholder-slate-500"
+          />
+        </div>
+      </div>
 
-      <Divider sx={{ borderColor: '#1E293B' }} />
+      <div className="border-t border-surface-border" />
 
       {/* 2. Typography Settings */}
-      <Box display="flex" flexDirection="column" gap={2}>
-        <Typography variant="overline" color="#64748B" fontWeight={700} letterSpacing="0.08em">
-          Typography
-        </Typography>
+      <div className="space-y-4">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+          Typography & Styling
+        </span>
 
         {/* Font Family */}
-        <FormControl fullWidth size="small">
-          <InputLabel sx={{ color: '#94A3B8' }}>Font Family</InputLabel>
-          <Select
+        <div className="space-y-1">
+          <label className="block text-[11px] font-semibold text-slate-300">Font Family</label>
+          <select
             value={typo.font_family || 'Inter'}
-            label="Font Family"
             onChange={(e) => onUpdateTypography({ font_family: e.target.value })}
-            sx={{
-              color: 'white',
-              bgcolor: '#131C2E',
-              '& fieldset': { borderColor: '#334155' },
-              '& .MuiSvgIcon-root': { color: '#94A3B8' },
-            }}
+            className="w-full px-3 py-2 rounded-cf-sm cf-glass-input text-xs text-slate-100"
           >
             {FONT_FAMILIES.map((f) => (
-              <MenuItem key={f.value} value={f.value} sx={{ fontFamily: f.value }}>
+              <option key={f.value} value={f.value} className="bg-surface-elevated text-white">
                 {f.label}
-              </MenuItem>
+              </option>
             ))}
-          </Select>
-        </FormControl>
+          </select>
+        </div>
 
-        {/* Font Size Slider & Number */}
-        <Box>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={0.5}>
-            <Typography variant="caption" color="#94A3B8">
-              Font Size: <strong style={{ color: 'white' }}>{typo.font_size || 24}px</strong>
-            </Typography>
-          </Box>
-          <Slider
-            value={typo.font_size || 24}
+        {/* Font Size */}
+        <div className="space-y-1">
+          <div className="flex justify-between items-center text-xs">
+            <span className="text-slate-400">Font Size</span>
+            <span className="text-white font-mono font-bold">{typo.font_size || 24}px</span>
+          </div>
+          <input
+            type="range"
             min={10}
             max={120}
-            onChange={(_, val) => onUpdateTypography({ font_size: val as number })}
-            sx={{
-              color: '#6366F1',
-              '& .MuiSlider-thumb': { bgcolor: 'white' },
-              '& .MuiSlider-rail': { bgcolor: '#334155' },
-            }}
+            value={typo.font_size || 24}
+            onChange={(e) => onUpdateTypography({ font_size: Number(e.target.value) })}
+            className="w-full accent-brand-primary h-1.5 bg-surface-elevated rounded-lg cursor-pointer"
           />
-        </Box>
+        </div>
 
-        {/* Style Toggles & Alignment */}
-        <Grid container spacing={1}>
-          <Grid item xs={6}>
-            <ToggleButtonGroup size="small" fullWidth>
-              <ToggleButton
-                value="bold"
-                selected={isBold}
-                onChange={() => onUpdateTypography({ font_weight: isBold ? 'normal' : 'bold' })}
-                sx={{
-                  color: isBold ? '#6366F1' : '#94A3B8',
-                  bgcolor: isBold ? 'rgba(99, 102, 241, 0.15)' : '#131C2E',
-                  borderColor: '#334155',
-                  '&.Mui-selected': { bgcolor: 'rgba(99, 102, 241, 0.2)', color: '#818CF8' },
-                }}
-              >
-                <FormatBoldIcon fontSize="small" />
-              </ToggleButton>
-              <ToggleButton
-                value="italic"
-                selected={isItalic}
-                onChange={() => onUpdateTypography({ font_style: isItalic ? 'normal' : 'italic' })}
-                sx={{
-                  color: isItalic ? '#6366F1' : '#94A3B8',
-                  bgcolor: isItalic ? 'rgba(99, 102, 241, 0.15)' : '#131C2E',
-                  borderColor: '#334155',
-                  '&.Mui-selected': { bgcolor: 'rgba(99, 102, 241, 0.2)', color: '#818CF8' },
-                }}
-              >
-                <FormatItalicIcon fontSize="small" />
-              </ToggleButton>
-            </ToggleButtonGroup>
-          </Grid>
-
-          <Grid item xs={6}>
-            <ToggleButtonGroup
-              value={typo.alignment || 'left'}
-              exclusive
-              onChange={(_, val) => val && onUpdateTypography({ alignment: val })}
-              size="small"
-              fullWidth
+        {/* Style & Alignment Controls */}
+        <div className="grid grid-cols-2 gap-2">
+          {/* Bold & Italic */}
+          <div className="flex items-center bg-surface-card border border-surface-border rounded-cf-sm p-0.5">
+            <button
+              onClick={() => onUpdateTypography({ font_weight: isBold ? 'normal' : 'bold' })}
+              className={`flex-1 py-1 flex items-center justify-center rounded transition-colors cursor-pointer ${
+                isBold ? 'bg-brand-primary text-white' : 'text-slate-400 hover:text-white'
+              }`}
             >
-              <ToggleButton
-                value="left"
-                sx={{
-                  color: '#94A3B8',
-                  bgcolor: '#131C2E',
-                  borderColor: '#334155',
-                  '&.Mui-selected': { bgcolor: 'rgba(99, 102, 241, 0.2)', color: '#818CF8' },
-                }}
-              >
-                <FormatAlignLeftIcon fontSize="small" />
-              </ToggleButton>
-              <ToggleButton
-                value="center"
-                sx={{
-                  color: '#94A3B8',
-                  bgcolor: '#131C2E',
-                  borderColor: '#334155',
-                  '&.Mui-selected': { bgcolor: 'rgba(99, 102, 241, 0.2)', color: '#818CF8' },
-                }}
-              >
-                <FormatAlignCenterIcon fontSize="small" />
-              </ToggleButton>
-              <ToggleButton
-                value="right"
-                sx={{
-                  color: '#94A3B8',
-                  bgcolor: '#131C2E',
-                  borderColor: '#334155',
-                  '&.Mui-selected': { bgcolor: 'rgba(99, 102, 241, 0.2)', color: '#818CF8' },
-                }}
-              >
-                <FormatAlignRightIcon fontSize="small" />
-              </ToggleButton>
-            </ToggleButtonGroup>
-          </Grid>
-        </Grid>
+              <FormatBold sx={{ fontSize: 16 }} />
+            </button>
+            <button
+              onClick={() => onUpdateTypography({ font_style: isItalic ? 'normal' : 'italic' })}
+              className={`flex-1 py-1 flex items-center justify-center rounded transition-colors cursor-pointer ${
+                isItalic ? 'bg-brand-primary text-white' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <FormatItalic sx={{ fontSize: 16 }} />
+            </button>
+          </div>
+
+          {/* Alignment */}
+          <div className="flex items-center bg-surface-card border border-surface-border rounded-cf-sm p-0.5">
+            {(['left', 'center', 'right'] as const).map((align) => {
+              const isSelected = (typo.alignment || 'left') === align;
+              const Icon =
+                align === 'left'
+                  ? FormatAlignLeft
+                  : align === 'center'
+                  ? FormatAlignCenter
+                  : FormatAlignRight;
+              return (
+                <button
+                  key={align}
+                  onClick={() => onUpdateTypography({ alignment: align })}
+                  className={`flex-1 py-1 flex items-center justify-center rounded transition-colors cursor-pointer ${
+                    isSelected ? 'bg-brand-primary text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon sx={{ fontSize: 16 }} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Color Palette */}
-        <Box>
-          <Typography variant="caption" color="#94A3B8" display="block" mb={1}>
-            Text Color
-          </Typography>
-          <Box display="flex" flexWrap="wrap" gap={0.8} mb={1}>
+        <div className="space-y-2">
+          <label className="block text-[11px] font-semibold text-slate-300">Text Color</label>
+          <div className="flex flex-wrap gap-1.5">
             {PRESET_COLORS.map((c) => (
-              <Box
+              <button
                 key={c}
                 onClick={() => onUpdateTypography({ color: c })}
-                sx={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: '50%',
-                  bgcolor: c,
-                  border: typo.color === c ? '2px solid #6366F1' : '1px solid #475569',
-                  cursor: 'pointer',
-                  boxShadow: typo.color === c ? '0 0 0 2px rgba(99, 102, 241, 0.4)' : 'none',
-                  transition: 'transform 0.1s',
-                  '&:hover': { transform: 'scale(1.15)' },
-                }}
+                style={{ backgroundColor: c }}
+                className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+                  typo.color === c ? 'ring-2 ring-brand-primary scale-110 border-white' : 'border-slate-700 hover:scale-110'
+                }`}
               />
             ))}
-          </Box>
+          </div>
 
-          <Box display="flex" alignItems="center" gap={1}>
+          <div className="flex items-center space-x-2 pt-1">
             <input
               type="color"
               value={typo.color || '#000000'}
               onChange={(e) => onUpdateTypography({ color: e.target.value })}
-              style={{
-                width: 32,
-                height: 32,
-                border: 'none',
-                borderRadius: 4,
-                cursor: 'pointer',
-                background: 'transparent',
-              }}
+              className="w-8 h-8 rounded border-none bg-transparent cursor-pointer"
             />
-            <TextField
-              size="small"
+            <input
+              type="text"
               value={typo.color || '#000000'}
               onChange={(e) => onUpdateTypography({ color: e.target.value })}
-              sx={{
-                flexGrow: 1,
-                '& .MuiOutlinedInput-root': { color: 'white', bgcolor: '#131C2E', '& fieldset': { borderColor: '#334155' } },
-              }}
+              className="flex-grow px-2.5 py-1.5 rounded-cf-sm cf-glass-input text-xs text-slate-100 font-mono"
             />
-          </Box>
-        </Box>
-      </Box>
+          </div>
+        </div>
+      </div>
 
-      <Divider sx={{ borderColor: '#1E293B' }} />
+      <div className="border-t border-surface-border" />
 
       {/* 3. Coordinates & Layout */}
-      <Box>
-        <Typography variant="overline" color="#64748B" fontWeight={700} letterSpacing="0.08em">
-          Position & Coordinates
-        </Typography>
-        <Grid container spacing={1.5} mt={0.5}>
-          <Grid item xs={6}>
-            <TextField
-              label="X Position (px)"
+      <div className="space-y-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+          Canvas Coordinates
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1">
+            <label className="block text-[10px] text-slate-400 font-mono">X Position (px)</label>
+            <input
               type="number"
-              size="small"
               value={Math.round(selectedField.x)}
               onChange={(e) => onUpdateField({ x: Number(e.target.value) })}
-              sx={{
-                '& .MuiOutlinedInput-root': { color: 'white', bgcolor: '#131C2E', '& fieldset': { borderColor: '#334155' } },
-                '& .MuiInputLabel-root': { color: '#94A3B8' },
-              }}
+              className="w-full px-2.5 py-1.5 rounded-cf-sm cf-glass-input text-xs text-slate-100 font-mono"
             />
-          </Grid>
-          <Grid item xs={6}>
-            <TextField
-              label="Y Position (px)"
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[10px] text-slate-400 font-mono">Y Position (px)</label>
+            <input
               type="number"
-              size="small"
               value={Math.round(selectedField.y)}
               onChange={(e) => onUpdateField({ y: Number(e.target.value) })}
-              sx={{
-                '& .MuiOutlinedInput-root': { color: 'white', bgcolor: '#131C2E', '& fieldset': { borderColor: '#334155' } },
-                '& .MuiInputLabel-root': { color: '#94A3B8' },
-              }}
+              className="w-full px-2.5 py-1.5 rounded-cf-sm cf-glass-input text-xs text-slate-100 font-mono"
             />
-          </Grid>
-        </Grid>
-      </Box>
+          </div>
+        </div>
+      </div>
 
-      <Divider sx={{ borderColor: '#1E293B' }} />
+      <div className="border-t border-surface-border" />
 
-      {/* 4. Delete Field Action */}
+      {/* 4. Delete Action */}
       {selectedField.id && (
-        <Button
-          variant="outlined"
-          color="error"
-          startIcon={<DeleteOutlineIcon />}
+        <CFButton
+          variant="danger"
+          size="sm"
           onClick={() => onDeleteField(selectedField.id!)}
-          sx={{
-            borderColor: 'rgba(239, 68, 68, 0.4)',
-            color: '#EF4444',
-            textTransform: 'none',
-            fontWeight: 600,
-            '&:hover': { borderColor: '#EF4444', bgcolor: 'rgba(239, 68, 68, 0.1)' },
-          }}
+          icon={<DeleteOutline sx={{ fontSize: 16 }} />}
+          className="w-full"
         >
-          Remove Field
-        </Button>
+          Remove Layer
+        </CFButton>
       )}
-    </Box>
+    </aside>
   );
 };

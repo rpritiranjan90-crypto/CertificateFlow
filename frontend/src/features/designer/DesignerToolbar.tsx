@@ -1,21 +1,13 @@
 import React from 'react';
 import {
-  Box,
-  Typography,
-  Button,
-  IconButton,
-  Chip,
-  Tooltip,
-  CircularProgress,
-  ButtonGroup,
-} from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import SaveIcon from '@mui/icons-material/Save';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import ZoomInIcon from '@mui/icons-material/ZoomIn';
-import ZoomOutIcon from '@mui/icons-material/ZoomOut';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+  ArrowBack,
+  Save,
+  Visibility,
+  ZoomIn,
+  ZoomOut,
+  RestartAlt,
+} from '@mui/icons-material';
+import { CFButton, CFBadge } from '@/components/ui';
 
 interface DesignerToolbarProps {
   templateName: string;
@@ -45,143 +37,82 @@ export const DesignerToolbar: React.FC<DesignerToolbarProps> = ({
   onZoomReset,
 }) => {
   return (
-    <Box
-      sx={{
-        height: 64,
-        bgcolor: '#0F172A',
-        borderBottom: '1px solid #1E293B',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        px: 3,
-        zIndex: 10,
-      }}
-    >
-      {/* Left: Back & Template Info */}
-      <Box display="flex" alignItems="center" gap={2}>
-        <Tooltip title="Back to Templates">
-          <IconButton
-            onClick={onBack}
-            sx={{
-              color: '#94A3B8',
-              border: '1px solid #334155',
-              '&:hover': { color: 'white', bgcolor: '#1E293B' },
-            }}
-          >
-            <ArrowBackIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+    <header className="h-16 border-b border-surface-border cf-glass px-4 sm:px-6 flex items-center justify-between z-20 select-none">
+      {/* Left: Back & Template Meta */}
+      <div className="flex items-center space-x-3">
+        <button
+          onClick={onBack}
+          title="Back to Templates"
+          className="p-2 rounded-cf-sm bg-surface-elevated/80 hover:bg-surface-elevated text-slate-300 hover:text-white border border-surface-border transition-colors cursor-pointer"
+        >
+          <ArrowBack sx={{ fontSize: 18 }} />
+        </button>
 
-        <Box>
-          <Box display="flex" alignItems="center" gap={1}>
-            <Typography variant="subtitle1" fontWeight={700} color="white" noWrap>
+        <div className="space-y-0.5">
+          <div className="flex items-center space-x-2">
+            <h2 className="text-sm font-bold text-white tracking-tight truncate max-w-xs md:max-w-md">
               {templateName}
-            </Typography>
-            {isDirty ? (
-              <Chip
-                label="Unsaved Changes"
-                size="small"
-                sx={{
-                  bgcolor: 'rgba(245, 158, 11, 0.15)',
-                  color: '#FBBF24',
-                  border: '1px solid #D97706',
-                  fontSize: '0.65rem',
-                  fontWeight: 700,
-                  height: 20,
-                }}
-              />
-            ) : (
-              <Chip
-                icon={<CheckCircleOutlineIcon sx={{ fontSize: '12px !important', color: '#34D399 !important' }} />}
-                label="Saved"
-                size="small"
-                sx={{
-                  bgcolor: 'rgba(16, 185, 129, 0.15)',
-                  color: '#34D399',
-                  border: '1px solid #059669',
-                  fontSize: '0.65rem',
-                  fontWeight: 700,
-                  height: 20,
-                }}
-              />
-            )}
-          </Box>
-          <Typography variant="caption" color="#64748B">
-            Project: {projectName}
-          </Typography>
-        </Box>
-      </Box>
+            </h2>
+            <CFBadge variant={isDirty ? 'warning' : 'success'} size="sm" pulse={isDirty}>
+              {isDirty ? 'Unsaved Changes' : 'Saved'}
+            </CFBadge>
+          </div>
+          <p className="text-[11px] text-slate-400">Project: {projectName}</p>
+        </div>
+      </div>
 
       {/* Center: Canvas Zoom Controls */}
-      <Box display="flex" alignItems="center" gap={1}>
-        <ButtonGroup
-          size="small"
-          sx={{
-            bgcolor: '#1E293B',
-            borderRadius: 2,
-            border: '1px solid #334155',
-            '& .MuiButton-root': {
-              color: '#94A3B8',
-              borderColor: '#334155',
-              '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.05)' },
-            },
-          }}
+      <div className="flex items-center space-x-1 bg-surface-card border border-surface-border rounded-cf-md p-1 shadow-inner">
+        <button
+          onClick={onZoomOut}
+          title="Zoom Out"
+          className="p-1.5 rounded-cf-sm text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
         >
-          <Tooltip title="Zoom Out">
-            <IconButton size="small" onClick={onZoomOut} sx={{ color: '#94A3B8', px: 1 }}>
-              <ZoomOutIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Button disabled sx={{ color: 'white !important', fontWeight: 600, minWidth: 60, fontSize: '0.75rem' }}>
-            {Math.round(zoom * 100)}%
-          </Button>
-          <Tooltip title="Zoom In">
-            <IconButton size="small" onClick={onZoomIn} sx={{ color: '#94A3B8', px: 1 }}>
-              <ZoomInIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Fit / Reset Zoom">
-            <IconButton size="small" onClick={onZoomReset} sx={{ color: '#94A3B8', px: 1 }}>
-              <RestartAltIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        </ButtonGroup>
-      </Box>
+          <ZoomOut sx={{ fontSize: 18 }} />
+        </button>
+
+        <span className="text-xs font-mono font-semibold text-slate-200 px-2 min-w-[50px] text-center">
+          {Math.round(zoom * 100)}%
+        </span>
+
+        <button
+          onClick={onZoomIn}
+          title="Zoom In"
+          className="p-1.5 rounded-cf-sm text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+        >
+          <ZoomIn sx={{ fontSize: 18 }} />
+        </button>
+
+        <button
+          onClick={onZoomReset}
+          title="Reset Zoom (Fit)"
+          className="p-1.5 rounded-cf-sm text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer border-l border-surface-border pl-2"
+        >
+          <RestartAlt sx={{ fontSize: 18 }} />
+        </button>
+      </div>
 
       {/* Right: Actions */}
-      <Box display="flex" alignItems="center" gap={1.5}>
-        <Button
-          variant="outlined"
-          startIcon={<VisibilityIcon />}
+      <div className="flex items-center space-x-2.5">
+        <CFButton
+          variant="glass"
+          size="sm"
           onClick={onPreview}
-          sx={{
-            color: '#94A3B8',
-            borderColor: '#334155',
-            textTransform: 'none',
-            fontWeight: 600,
-            '&:hover': { color: 'white', borderColor: '#6366F1', bgcolor: 'rgba(99, 102, 241, 0.1)' },
-          }}
+          icon={<Visibility sx={{ fontSize: 16 }} />}
         >
           Live Preview
-        </Button>
+        </CFButton>
 
-        <Button
-          variant="contained"
-          startIcon={isSaving ? <CircularProgress size={16} sx={{ color: 'white' }} /> : <SaveIcon />}
+        <CFButton
+          variant="primary"
+          size="sm"
           onClick={onSave}
-          disabled={isSaving}
-          sx={{
-            bgcolor: isDirty ? '#6366F1' : '#4F46E5',
-            fontWeight: 600,
-            textTransform: 'none',
-            px: 2.5,
-            boxShadow: isDirty ? '0 4px 14px 0 rgba(99, 102, 241, 0.39)' : 'none',
-            '&:hover': { bgcolor: '#4338CA' },
-          }}
+          loading={isSaving}
+          icon={<Save sx={{ fontSize: 16 }} />}
         >
-          {isSaving ? 'Saving...' : 'Save Template'}
-        </Button>
-      </Box>
-    </Box>
+          Save Template
+        </CFButton>
+      </div>
+    </header>
   );
 };

@@ -20,7 +20,9 @@ export const TimeSeriesAreaChart: React.FC<TimeSeriesChartProps> = ({
 }) => {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
-  if (!data || data.length === 0) {
+  const safeData = Array.isArray(data) ? data.filter(Boolean) : [];
+
+  if (safeData.length === 0) {
     return (
       <div
         className="flex items-center justify-center rounded-xl bg-surface-app/40 border border-surface-border text-xs text-slate-500"
@@ -31,8 +33,9 @@ export const TimeSeriesAreaChart: React.FC<TimeSeriesChartProps> = ({
     );
   }
 
-  const values = data.map((d) => d.count);
-  const maxVal = Math.max(...values, 5); // default min scale of 5
+  const values = safeData.map((d) => (typeof d?.count === 'number' && !isNaN(d.count) ? d.count : 0));
+  const rawMax = values.length > 0 ? Math.max(...values) : 0;
+  const maxVal = Math.max(rawMax, 5); // default min scale of 5
   const minVal = 0;
   const paddingX = 40;
   const paddingY = 24;
@@ -40,15 +43,17 @@ export const TimeSeriesAreaChart: React.FC<TimeSeriesChartProps> = ({
 
   const chartWidth = width - paddingX * 2;
   const chartHeight = height - paddingY * 2;
+  const range = maxVal - minVal || 1;
 
   // Compute point coordinates
-  const points = data.map((d, i) => {
+  const points = safeData.map((d, i) => {
+    const val = typeof d?.count === 'number' && !isNaN(d.count) ? d.count : 0;
     const x =
-      data.length === 1
+      safeData.length === 1
         ? paddingX + chartWidth / 2
-        : paddingX + (i / (data.length - 1)) * chartWidth;
-    const y = paddingY + chartHeight - ((d.count - minVal) / (maxVal - minVal)) * chartHeight;
-    return { x, y, date: d.date, count: d.count };
+        : paddingX + (i / (safeData.length - 1)) * chartWidth;
+    const y = paddingY + chartHeight - ((val - minVal) / range) * chartHeight;
+    return { x, y, date: d?.date || '', count: val };
   });
 
   // Construct SVG Path
@@ -56,8 +61,8 @@ export const TimeSeriesAreaChart: React.FC<TimeSeriesChartProps> = ({
     return i === 0 ? `M ${pt.x},${pt.y}` : `${acc} L ${pt.x},${pt.y}`;
   }, '');
 
-  const firstPt = points[0];
-  const lastPt = points[points.length - 1];
+  const firstPt = points[0] || { x: paddingX, y: paddingY + chartHeight, date: '', count: 0 };
+  const lastPt = points[points.length - 1] || firstPt;
   const areaPath = `${linePath} L ${lastPt.x},${paddingY + chartHeight} L ${firstPt.x},${
     paddingY + chartHeight
   } Z`;
@@ -233,7 +238,14 @@ export const StatusBreakdownDonut: React.FC<{
   centerLabel?: string;
   size?: number;
 }> = ({ items = [], centerLabel = 'Total', size = 160 }) => {
-  const total = items.reduce((sum, item) => sum + item.value, 0);
+  const safeItems = Array.isArray(items)
+    ? items.map((it) => ({
+        label: it?.label || 'Item',
+        value: typeof it?.value === 'number' && !isNaN(it.value) ? it.value : 0,
+        color: it?.color || '#6366F1',
+      }))
+    : [];
+  const total = safeItems.reduce((sum, item) => sum + item.value, 0);
 
   const strokeWidth = 22;
   const radius = (size - strokeWidth) / 2;
@@ -261,7 +273,7 @@ export const StatusBreakdownDonut: React.FC<{
 
           {/* Segment arcs */}
           {total > 0 &&
-            items.map((item, idx) => {
+            safeItems.map((item, idx) => {
               if (item.value === 0) return null;
               const ratio = item.value / total;
               const strokeDasharray = `${ratio * circumference} ${circumference}`;
@@ -296,7 +308,7 @@ export const StatusBreakdownDonut: React.FC<{
 
       {/* Legend list */}
       <div className="space-y-2 flex-grow w-full sm:w-auto">
-        {items.map((item, idx) => {
+        {safeItems.map((item, idx) => {
           const pct = total > 0 ? ((item.value / total) * 100).toFixed(1) : '0';
           return (
             <div key={item.label + idx} className="flex items-center justify-between text-xs gap-3">

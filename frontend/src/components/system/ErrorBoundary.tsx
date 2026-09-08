@@ -1,6 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { Box, Button, Card, CardContent, Typography, Stack } from '@mui/material';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Home, ChevronDown } from 'lucide-react';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -10,24 +10,29 @@ interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
+  errorInfo: ErrorInfo | null;
+  showDetails: boolean;
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public state: ErrorBoundaryState = {
     hasError: false,
     error: null,
+    errorInfo: null,
+    showDetails: false,
   };
 
-  public static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  public static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return { hasError: true, error };
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    this.setState({ errorInfo });
     // Log safe diagnostic information without leaking user tokens or state
     console.error('Uncaught component error in UI boundary:', {
-      name: error.name,
-      message: error.message,
-      componentStack: errorInfo.componentStack,
+      name: error?.name,
+      message: error?.message,
+      componentStack: errorInfo?.componentStack,
     });
   }
 
@@ -36,8 +41,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   };
 
   private handleGoHome = (): void => {
-    this.setState({ hasError: false, error: null });
+    this.setState({ hasError: false, error: null, errorInfo: null, showDetails: false });
     window.location.href = '/dashboard';
+  };
+
+  private toggleDetails = (): void => {
+    this.setState((prev) => ({ showDetails: !prev.showDetails }));
   };
 
   public render(): ReactNode {
@@ -59,7 +68,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         >
           <Card
             sx={{
-              maxWidth: 500,
+              maxWidth: 640,
               width: '100%',
               backgroundColor: '#111827',
               border: '1px solid rgba(239, 68, 68, 0.3)',
@@ -90,10 +99,72 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 Something went wrong
               </Typography>
 
-              <Typography variant="body2" sx={{ color: '#94a3b8', mb: 4, lineHeight: 1.6 }}>
+              <Typography variant="body2" sx={{ color: '#94a3b8', mb: 2, lineHeight: 1.6 }}>
                 An unexpected client error occurred. The application state has been protected.
                 You can reload the page or return to the dashboard.
               </Typography>
+
+              {this.state.error && (
+                <Box
+                  sx={{
+                    mb: 3,
+                    p: 2,
+                    borderRadius: 2,
+                    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                    border: '1px solid rgba(239, 68, 68, 0.2)',
+                    textAlign: 'left',
+                  }}
+                >
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: 'block',
+                      fontFamily: 'monospace',
+                      color: '#f87171',
+                      fontWeight: 600,
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    {this.state.error.name}: {this.state.error.message}
+                  </Typography>
+
+                  <Button
+                    size="small"
+                    onClick={this.toggleDetails}
+                    sx={{
+                      mt: 1,
+                      textTransform: 'none',
+                      fontSize: '0.75rem',
+                      color: '#cbd5e1',
+                      p: 0,
+                    }}
+                    endIcon={<ChevronDown size={14} />}
+                  >
+                    {this.state.showDetails ? 'Hide Stack Trace' : 'Show Diagnostic Trace'}
+                  </Button>
+
+                  {this.state.showDetails && (
+                    <Box
+                      component="pre"
+                      sx={{
+                        mt: 1.5,
+                        p: 1.5,
+                        maxHeight: 200,
+                        overflowY: 'auto',
+                        fontSize: '0.7rem',
+                        fontFamily: 'monospace',
+                        color: '#94a3b8',
+                        backgroundColor: '#090d16',
+                        borderRadius: 1,
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      {this.state.error.stack || this.state.errorInfo?.componentStack || 'No stack trace available.'}
+                    </Box>
+                  )}
+                </Box>
+              )}
 
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center">
                 <Button
@@ -141,3 +212,4 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return this.props.children;
   }
 }
+

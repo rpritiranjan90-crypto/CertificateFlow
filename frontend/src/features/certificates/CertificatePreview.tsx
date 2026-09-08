@@ -4,12 +4,10 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Button,
   Box,
   Typography,
   CircularProgress,
   IconButton,
-  Chip,
   Stack,
   Alert,
 } from '@mui/material';
@@ -23,6 +21,8 @@ import {
   fetchCertificateBlobUrl,
   downloadCertificateFile,
 } from '../../services/certificateService';
+import { CFButton } from '../../components/ui/CFButton';
+import { CFBadge } from '../../components/ui/CFBadge';
 
 interface CertificatePreviewProps {
   open: boolean;
@@ -102,13 +102,15 @@ export const CertificatePreview: React.FC<CertificatePreviewProps> = ({
       fullWidth
       PaperProps={{
         sx: {
-          bgcolor: '#0F172A',
+          bgcolor: '#10131A',
+          backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.1) 0%, transparent 70%)',
           color: 'white',
-          borderRadius: 3,
-          border: '1px solid #1E293B',
+          borderRadius: '18px',
+          border: '1px solid var(--cf-border)',
           height: '85vh',
           display: 'flex',
           flexDirection: 'column',
+          boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(99, 102, 241, 0.1)',
         },
       }}
     >
@@ -119,7 +121,9 @@ export const CertificatePreview: React.FC<CertificatePreviewProps> = ({
           justifyContent: 'space-between',
           alignItems: 'center',
           pb: 2,
-          borderBottom: '1px solid #1E293B',
+          px: 3,
+          pt: 2.5,
+          borderBottom: '1px solid var(--cf-border)',
         }}
       >
         <Box>
@@ -127,40 +131,46 @@ export const CertificatePreview: React.FC<CertificatePreviewProps> = ({
             <Typography variant="h6" fontWeight={700}>
               {certificate.recipient_name}
             </Typography>
-            <Chip
-              icon={isPdf ? <PictureAsPdfIcon fontSize="small" /> : <ImageIcon fontSize="small" />}
-              label={certificate.output_format.toUpperCase()}
-              size="small"
-              sx={{
-                height: 22,
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                bgcolor: isPdf ? 'rgba(239, 68, 68, 0.2)' : 'rgba(56, 189, 248, 0.2)',
-                color: isPdf ? '#F87171' : '#38BDF8',
-              }}
+            <CFBadge
+              variant={isPdf ? 'danger' : 'info'}
+              size="sm"
+              label={
+                <span className="flex items-center gap-1">
+                  {isPdf ? <PictureAsPdfIcon sx={{ fontSize: 13 }} /> : <ImageIcon sx={{ fontSize: 13 }} />}
+                  {certificate.output_format.toUpperCase()}
+                </span>
+              }
             />
           </Stack>
-          <Typography variant="caption" color="#94A3B8">
+          <Typography variant="caption" color="var(--cf-text-muted)">
             Certificate ID: <strong style={{ color: '#CBD5E1' }}>{certificate.certificate_id}</strong>
           </Typography>
         </Box>
 
-        <IconButton onClick={onClose} sx={{ color: '#94A3B8', '&:hover': { color: 'white' } }}>
+        <IconButton
+          onClick={onClose}
+          sx={{
+            color: 'var(--cf-text-muted)',
+            border: '1px solid var(--cf-border)',
+            bgcolor: 'rgba(255,255,255,0.02)',
+            '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.06)' },
+          }}
+        >
           <CloseIcon />
         </IconButton>
       </DialogTitle>
 
       {/* Content Body */}
-      <DialogContent sx={{ flexGrow: 1, p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: '#0B0F19' }}>
+      <DialogContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', bgcolor: 'rgba(8, 9, 13, 0.6)' }}>
         {loading && (
           <Box display="flex" flexDirection="column" alignItems="center" gap={2}>
-            <CircularProgress size={44} sx={{ color: '#6366F1' }} />
-            <Typography color="#94A3B8">Rendering high-resolution preview...</Typography>
+            <CircularProgress size={44} sx={{ color: 'var(--cf-accent-primary)' }} />
+            <Typography variant="body2" color="var(--cf-text-muted)">Rendering high-resolution preview...</Typography>
           </Box>
         )}
 
         {error && (
-          <Alert severity="error" sx={{ bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5', border: '1px solid #7F1D1D' }}>
+          <Alert severity="error" sx={{ bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '10px' }}>
             {error}
           </Alert>
         )}
@@ -174,26 +184,29 @@ export const CertificatePreview: React.FC<CertificatePreviewProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               overflow: 'hidden',
-              borderRadius: 2,
-              border: '1px solid #1E293B',
-              bgcolor: '#0F172A',
+              borderRadius: '12px',
+              border: '1px solid var(--cf-border)',
+              bgcolor: '#08090D',
+              p: 2,
             }}
           >
             {isPdf ? (
               <iframe
                 src={`${blobUrl}#toolbar=0&navpanes=0`}
                 title={certificate.recipient_name}
-                style={{ width: '100%', height: '100%', border: 'none' }}
+                style={{ width: '100%', height: '100%', border: 'none', borderRadius: '8px' }}
               />
             ) : (
               <img
                 src={blobUrl}
                 alt={certificate.recipient_name}
+                className="cf-certificate-3d"
                 style={{
                   maxWidth: '100%',
                   maxHeight: '100%',
                   objectFit: 'contain',
-                  boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+                  boxShadow: '0 16px 48px -12px rgba(0, 0, 0, 0.8), 0 0 20px rgba(99, 102, 241, 0.2)',
+                  borderRadius: '6px',
                 }}
               />
             )}
@@ -202,29 +215,22 @@ export const CertificatePreview: React.FC<CertificatePreviewProps> = ({
       </DialogContent>
 
       {/* Actions */}
-      <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid #1E293B', justifyContent: 'space-between' }}>
-        <Typography variant="caption" color="#64748B">
+      <DialogActions sx={{ px: 3, py: 2.5, borderTop: '1px solid var(--cf-border)', justifyContent: 'space-between' }}>
+        <Typography variant="caption" color="var(--cf-text-muted)">
           Generated {new Date(certificate.created_at).toLocaleString()}
         </Typography>
 
-        <Stack direction="row" spacing={2}>
-          <Button onClick={onClose} sx={{ color: '#94A3B8' }}>
+        <Stack direction="row" spacing={1.5}>
+          <CFButton variant="ghost" onClick={onClose}>
             Close
-          </Button>
-          <Button
-            variant="contained"
+          </CFButton>
+          <CFButton
+            variant="primary"
             startIcon={<DownloadIcon />}
             onClick={handleDownload}
-            sx={{
-              bgcolor: '#6366F1',
-              fontWeight: 600,
-              textTransform: 'none',
-              px: 3,
-              '&:hover': { bgcolor: '#4F46E5' },
-            }}
           >
             Download {certificate.output_format.toUpperCase()}
-          </Button>
+          </CFButton>
         </Stack>
       </DialogActions>
     </Dialog>

@@ -1,28 +1,18 @@
 import React, { useRef } from 'react';
 import {
-  Box,
-  Typography,
-  Button,
-  IconButton,
-  Chip,
-  Tooltip,
-  Divider,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemSecondaryAction,
-  CircularProgress,
-} from '@mui/material';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
-import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
-import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
-import QrCode2OutlinedIcon from '@mui/icons-material/QrCode2Outlined';
-import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
-import TextFieldsOutlinedIcon from '@mui/icons-material/TextFieldsOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
-import AspectRatioIcon from '@mui/icons-material/AspectRatio';
+  CloudUpload,
+  PersonOutline,
+  SchoolOutlined,
+  CalendarTodayOutlined,
+  QrCode2Outlined,
+  BusinessOutlined,
+  TextFieldsOutlined,
+  DeleteOutline,
+  LayersOutlined,
+  AspectRatio,
+} from '@mui/icons-material';
+import { Loader2 } from 'lucide-react';
+import { CFBadge } from '@/components/ui';
 
 import { SupportedFieldKey, TemplateField } from '../../types/template';
 
@@ -52,42 +42,42 @@ const PALETTE_ITEMS: PaletteItem[] = [
     key: 'recipient_name',
     label: 'Recipient Name',
     placeholder: '{{recipient_name}}',
-    icon: <PersonOutlineIcon fontSize="small" />,
+    icon: <PersonOutline sx={{ fontSize: 18 }} />,
     color: '#818CF8',
   },
   {
     key: 'course_name',
     label: 'Course / Event Name',
     placeholder: '{{course_name}}',
-    icon: <SchoolOutlinedIcon fontSize="small" />,
+    icon: <SchoolOutlined sx={{ fontSize: 18 }} />,
     color: '#38BDF8',
   },
   {
     key: 'date',
     label: 'Date of Issue',
     placeholder: '{{date}}',
-    icon: <CalendarTodayOutlinedIcon fontSize="small" />,
+    icon: <CalendarTodayOutlined sx={{ fontSize: 18 }} />,
     color: '#34D399',
   },
   {
     key: 'certificate_id',
-    label: 'Certificate ID',
+    label: 'Certificate ID / QR',
     placeholder: '{{certificate_id}}',
-    icon: <QrCode2OutlinedIcon fontSize="small" />,
+    icon: <QrCode2Outlined sx={{ fontSize: 18 }} />,
     color: '#FBBF24',
   },
   {
     key: 'organization_name',
     label: 'Organization Name',
     placeholder: '{{organization_name}}',
-    icon: <BusinessOutlinedIcon fontSize="small" />,
+    icon: <BusinessOutlined sx={{ fontSize: 18 }} />,
     color: '#F472B6',
   },
   {
     key: 'custom_text',
     label: 'Custom Text',
     placeholder: '{{custom_text}}',
-    icon: <TextFieldsOutlinedIcon fontSize="small" />,
+    icon: <TextFieldsOutlined sx={{ fontSize: 18 }} />,
     color: '#A78BFA',
   },
 ];
@@ -113,223 +103,156 @@ export const DesignerFieldPalette: React.FC<DesignerFieldPaletteProps> = ({
   };
 
   return (
-    <Box
-      sx={{
-        width: 300,
-        bgcolor: '#0F172A',
-        borderRight: '1px solid #1E293B',
-        height: 'calc(100vh - 64px)',
-        overflowY: 'auto',
-        p: 2.5,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 3,
-        flexShrink: 0,
-      }}
-    >
-      {/* 1. Background Image Section */}
-      <Box>
-        <Typography variant="overline" color="#64748B" fontWeight={700} letterSpacing="0.08em">
+    <aside className="w-80 cf-glass border-r border-surface-border h-[calc(100vh-64px)] overflow-y-auto p-4 flex flex-col gap-5 flex-shrink-0 z-10 select-none">
+      {/* 1. Background Image Upload Section */}
+      <div className="space-y-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           Certificate Background
-        </Typography>
+        </span>
 
         <input
           ref={fileInputRef}
           type="file"
           accept="image/png,image/jpeg,image/jpg,image/webp"
-          style={{ display: 'none' }}
+          className="hidden"
           onChange={handleFileChange}
         />
 
-        <Box
+        <div
           onClick={() => !isUploadingBg && fileInputRef.current?.click()}
-          sx={{
-            mt: 1,
-            p: 2,
-            bgcolor: '#131C2E',
-            borderRadius: 2,
-            border: '2px dashed #334155',
-            textAlign: 'center',
-            cursor: isUploadingBg ? 'default' : 'pointer',
-            transition: 'all 0.2s',
-            '&:hover': {
-              borderColor: '#6366F1',
-              bgcolor: 'rgba(99, 102, 241, 0.05)',
-            },
-          }}
+          className={`p-4 rounded-cf-md border-2 border-dashed transition-all duration-200 text-center cursor-pointer ${
+            isUploadingBg
+              ? 'border-brand-primary bg-brand-primary/10'
+              : 'border-surface-border bg-surface-card/60 hover:border-brand-light/60 hover:bg-surface-elevated/50'
+          }`}
         >
           {isUploadingBg ? (
-            <Box py={2}>
-              <CircularProgress size={28} sx={{ color: '#6366F1', mb: 1 }} />
-              <Typography variant="caption" display="block" color="#94A3B8">
-                Validating & uploading...
-              </Typography>
-            </Box>
+            <div className="py-2 flex flex-col items-center space-y-2">
+              <Loader2 className="w-6 h-6 text-brand-light animate-spin" />
+              <span className="text-xs text-slate-300 font-medium">Validating & uploading...</span>
+            </div>
           ) : (
-            <>
-              <CloudUploadIcon sx={{ fontSize: 32, color: '#6366F1', mb: 1 }} />
-              <Typography variant="body2" fontWeight={600} color="white">
+            <div className="space-y-1.5 flex flex-col items-center">
+              <div className="p-2 rounded-cf-sm bg-brand-primary/10 text-brand-light border border-brand-primary/20">
+                <CloudUpload sx={{ fontSize: 24 }} />
+              </div>
+              <span className="text-xs font-bold text-white block">
                 {hasBackground ? 'Replace Background' : 'Upload Background'}
-              </Typography>
-              <Typography variant="caption" color="#64748B" display="block" mt={0.5}>
-                PNG, JPEG, WebP (Max 10MB)
-              </Typography>
-            </>
+              </span>
+              <span className="text-[10px] text-slate-500 block">PNG, JPEG, WebP (Max 10MB)</span>
+            </div>
           )}
-        </Box>
+        </div>
 
         {hasBackground && bgWidth && bgHeight && (
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-            mt={1.5}
-            p={1}
-            bgcolor="#1E293B"
-            borderRadius={1.5}
-          >
-            <Box display="flex" alignItems="center" gap={0.5} color="#94A3B8">
-              <AspectRatioIcon sx={{ fontSize: 16, color: '#38BDF8' }} />
-              <Typography variant="caption">
-                {bgWidth} × {bgHeight} px
-              </Typography>
-            </Box>
-            <Chip
-              label="Active"
-              size="small"
-              sx={{
-                bgcolor: 'rgba(16, 185, 129, 0.15)',
-                color: '#34D399',
-                fontSize: '0.65rem',
-                fontWeight: 700,
-                height: 18,
-              }}
-            />
-          </Box>
+          <div className="flex items-center justify-between p-2 rounded-cf-sm bg-surface-elevated/60 border border-surface-border text-xs">
+            <div className="flex items-center space-x-1.5 text-slate-300 font-mono text-[11px]">
+              <AspectRatio sx={{ fontSize: 14 }} className="text-cyan-400" />
+              <span>
+                {bgWidth} × {bgHeight}px
+              </span>
+            </div>
+            <CFBadge variant="success" size="sm">
+              Active
+            </CFBadge>
+          </div>
         )}
-      </Box>
+      </div>
 
-      <Divider sx={{ borderColor: '#1E293B' }} />
+      <div className="border-t border-surface-border" />
 
       {/* 2. Dynamic Field Palette */}
-      <Box>
-        <Typography variant="overline" color="#64748B" fontWeight={700} letterSpacing="0.08em">
-          Dynamic Fields
-        </Typography>
-        <Typography variant="caption" color="#94A3B8" display="block" mb={1.5}>
-          Click any field to add it to the canvas
-        </Typography>
+      <div className="space-y-2.5">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+            Dynamic Placeholders
+          </span>
+          <p className="text-[11px] text-slate-500">Click to insert on canvas</p>
+        </div>
 
-        <Box display="flex" flexDirection="column" gap={1}>
+        <div className="flex flex-col gap-1.5">
           {PALETTE_ITEMS.map((item) => (
-            <Button
+            <button
               key={item.key}
-              variant="outlined"
-              startIcon={<Box sx={{ color: item.color, display: 'flex' }}>{item.icon}</Box>}
               onClick={() => onAddField(item.key)}
-              sx={{
-                justifyContent: 'flex-start',
-                bgcolor: '#131C2E',
-                borderColor: '#1E293B',
-                color: '#E2E8F0',
-                textTransform: 'none',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                py: 1,
-                px: 1.5,
-                borderRadius: 2,
-                transition: 'all 0.15s',
-                '&:hover': {
-                  bgcolor: '#1E293B',
-                  borderColor: item.color,
-                  transform: 'translateX(3px)',
-                },
-              }}
+              className="flex items-center space-x-3 p-2.5 rounded-cf-md bg-surface-card/80 hover:bg-surface-elevated border border-surface-border hover:border-brand-light/30 transition-all duration-150 text-left group cursor-pointer shadow-sm"
             >
-              <Box display="flex" flexDirection="column" alignItems="flex-start" sx={{ ml: 0.5 }}>
-                <Typography variant="body2" fontWeight={600} color="white">
-                  {item.label}
-                </Typography>
-                <Typography variant="caption" color="#64748B" sx={{ fontSize: '0.7rem' }}>
+              <div
+                style={{ color: item.color }}
+                className="p-1.5 rounded-cf-sm bg-white/5 border border-white/5 flex-shrink-0 group-hover:scale-110 transition-transform"
+              >
+                {item.icon}
+              </div>
+              <div className="truncate">
+                <span className="text-xs font-semibold text-white block truncate">{item.label}</span>
+                <span className="text-[10px] text-slate-500 font-mono block truncate">
                   {item.placeholder}
-                </Typography>
-              </Box>
-            </Button>
+                </span>
+              </div>
+            </button>
           ))}
-        </Box>
-      </Box>
+        </div>
+      </div>
 
-      <Divider sx={{ borderColor: '#1E293B' }} />
+      <div className="border-t border-surface-border" />
 
       {/* 3. Placed Elements / Layers */}
-      <Box sx={{ flexGrow: 1 }}>
-        <Box display="flex" alignItems="center" justifyContent="space-between" mb={1}>
-          <Typography variant="overline" color="#64748B" fontWeight={700} letterSpacing="0.08em">
+      <div className="space-y-2 flex-grow flex flex-col">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Canvas Layers ({fields.length})
-          </Typography>
-          <LayersOutlinedIcon sx={{ fontSize: 16, color: '#64748B' }} />
-        </Box>
+          </span>
+          <LayersOutlined sx={{ fontSize: 16 }} className="text-slate-500" />
+        </div>
 
         {fields.length === 0 ? (
-          <Typography variant="caption" color="#475569" display="block" sx={{ fontStyle: 'italic', py: 1 }}>
-            No fields placed on canvas yet.
-          </Typography>
+          <p className="text-xs text-slate-500 italic py-2">No fields placed on canvas yet.</p>
         ) : (
-          <List dense sx={{ p: 0 }}>
+          <div className="space-y-1.5 overflow-y-auto max-h-60 pr-0.5">
             {fields.map((field, idx) => {
               const isSelected = field.id === selectedFieldId;
               const paletteItem = PALETTE_ITEMS.find((p) => p.key === field.field_key);
 
               return (
-                <ListItem
+                <div
                   key={field.id || idx}
                   onClick={() => field.id && onSelectField(field.id)}
-                  sx={{
-                    bgcolor: isSelected ? 'rgba(99, 102, 241, 0.15)' : '#131C2E',
-                    border: `1px solid ${isSelected ? '#6366F1' : '#1E293B'}`,
-                    borderRadius: 1.5,
-                    mb: 0.75,
-                    cursor: 'pointer',
-                    '&:hover': {
-                      bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : '#1E293B',
-                    },
-                  }}
+                  className={`flex items-center justify-between p-2 rounded-cf-sm border transition-colors cursor-pointer text-xs ${
+                    isSelected
+                      ? 'bg-brand-primary/20 border-brand-primary text-white shadow-sm'
+                      : 'bg-surface-card/60 border-surface-border text-slate-300 hover:bg-surface-elevated/50'
+                  }`}
                 >
-                  <Box sx={{ color: paletteItem?.color || '#94A3B8', mr: 1, display: 'flex' }}>
-                    {paletteItem?.icon || <TextFieldsOutlinedIcon fontSize="small" />}
-                  </Box>
-                  <ListItemText
-                    primary={field.label || paletteItem?.label || field.field_key}
-                    primaryTypographyProps={{
-                      fontSize: '0.8rem',
-                      fontWeight: isSelected ? 700 : 500,
-                      color: isSelected ? 'white' : '#CBD5E1',
-                      noWrap: true,
+                  <div className="flex items-center space-x-2 truncate pr-2">
+                    <span style={{ color: paletteItem?.color || '#94A3B8' }} className="flex-shrink-0">
+                      {paletteItem?.icon || <TextFieldsOutlined sx={{ fontSize: 16 }} />}
+                    </span>
+                    <div className="truncate">
+                      <span className="font-semibold block truncate">
+                        {field.label || paletteItem?.label || field.field_key}
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-mono">
+                        x: {Math.round(field.x)}, y: {Math.round(field.y)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (field.id) onDeleteField(field.id);
                     }}
-                    secondary={`x: ${Math.round(field.x)}, y: ${Math.round(field.y)}`}
-                    secondaryTypographyProps={{ fontSize: '0.65rem', color: '#64748B' }}
-                  />
-                  <ListItemSecondaryAction>
-                    <Tooltip title="Delete Field">
-                      <IconButton
-                        edge="end"
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (field.id) onDeleteField(field.id);
-                        }}
-                        sx={{ color: '#EF4444', '&:hover': { bgcolor: 'rgba(239,68,68,0.1)' } }}
-                      >
-                        <DeleteOutlineIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </ListItemSecondaryAction>
-                </ListItem>
+                    title="Delete Layer"
+                    className="p-1 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors flex-shrink-0 cursor-pointer"
+                  >
+                    <DeleteOutline sx={{ fontSize: 16 }} />
+                  </button>
+                </div>
               );
             })}
-          </List>
+          </div>
         )}
-      </Box>
-    </Box>
+      </div>
+    </aside>
   );
 };

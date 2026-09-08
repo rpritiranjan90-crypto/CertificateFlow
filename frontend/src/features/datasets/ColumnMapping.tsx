@@ -6,10 +6,7 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  Button,
-  Chip,
   Alert,
-  CircularProgress,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
@@ -18,6 +15,8 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { Dataset } from '../../types/dataset';
 import { Template } from '../../types/template';
 import { updateColumnMapping } from '../../services/datasetService';
+import { CFButton } from '../../components/ui/CFButton';
+import { CFBadge } from '../../components/ui/CFBadge';
 
 interface ColumnMappingProps {
   projectId: string;
@@ -100,69 +99,66 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3} flexWrap="wrap" gap={2}>
         <Box>
           <Box display="flex" alignItems="center" gap={1}>
-            <AutoFixHighIcon sx={{ color: '#6366F1', fontSize: 20 }} />
+            <AutoFixHighIcon sx={{ color: 'var(--cf-accent-primary)', fontSize: 20 }} />
             <Typography variant="subtitle1" fontWeight={700} color="white">
               Column Mapping & Template Link
             </Typography>
           </Box>
-          <Typography variant="body2" color="#94A3B8" mt={0.5}>
+          <Typography variant="body2" color="var(--cf-text-muted)" mt={0.5}>
             Map your spreadsheet columns to CertificateFlow template fields.
           </Typography>
         </Box>
 
-        <Button
-          variant="contained"
-          startIcon={isSaving ? <CircularProgress size={16} sx={{ color: 'white' }} /> : <SaveIcon />}
+        <CFButton
+          variant="primary"
+          startIcon={<SaveIcon />}
           onClick={handleSave}
+          loading={isSaving}
           disabled={isSaving}
-          sx={{
-            bgcolor: '#6366F1',
-            fontWeight: 600,
-            textTransform: 'none',
-            px: 3,
-            '&:hover': { bgcolor: '#4F46E5' },
-          }}
         >
-          {isSaving ? 'Saving...' : 'Save Mapping'}
-        </Button>
+          Save Mapping
+        </CFButton>
       </Box>
 
       {/* Alerts */}
       {error && (
-        <Alert severity="error" sx={{ mb: 2, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5' }}>
+        <Alert severity="error" sx={{ mb: 2, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5', borderRadius: '10px' }}>
           {error}
         </Alert>
       )}
 
       {success && (
-        <Alert severity="success" sx={{ mb: 2, bgcolor: 'rgba(16, 185, 129, 0.15)', color: '#34D399' }}>
+        <Alert severity="success" sx={{ mb: 2, bgcolor: 'rgba(16, 185, 129, 0.15)', color: '#34D399', borderRadius: '10px' }}>
           {success}
         </Alert>
       )}
 
       {(!isRecipientMapped || !isCertIdMapped) && (
-        <Alert severity="warning" sx={{ mb: 3, bgcolor: 'rgba(245, 158, 11, 0.1)', color: '#FCD34D' }}>
+        <Alert severity="warning" sx={{ mb: 3, bgcolor: 'rgba(245, 158, 11, 0.1)', color: '#FCD34D', borderRadius: '10px' }}>
           <strong>Required Mappings Missing:</strong> Please ensure both{' '}
-          <code>Recipient Name</code> and <code>Certificate ID</code> are mapped before validating.
+          <code className="bg-amber-950/50 px-1 py-0.5 rounded text-amber-300">Recipient Name</code> and{' '}
+          <code className="bg-amber-950/50 px-1 py-0.5 rounded text-amber-300">Certificate ID</code> are mapped before validating.
         </Alert>
       )}
 
       {/* Optional Template Association */}
-      <Box p={2.5} bgcolor="#0F172A" borderRadius={2} border="1px solid #1E293B" mb={3}>
-        <Typography variant="overline" color="#64748B" fontWeight={700} letterSpacing="0.08em">
+      <Box p={2.5} bgcolor="rgba(16, 19, 26, 0.7)" borderRadius="14px" border="1px solid var(--cf-border)" mb={3}>
+        <Typography variant="overline" color="var(--cf-text-muted)" fontWeight={700} letterSpacing="0.08em">
           Linked Certificate Template
         </Typography>
         <FormControl fullWidth size="small" sx={{ mt: 1 }}>
-          <InputLabel sx={{ color: '#94A3B8' }}>Select Project Template</InputLabel>
+          <InputLabel sx={{ color: 'var(--cf-text-muted)' }}>Select Project Template</InputLabel>
           <Select
             value={selectedTemplateId}
             label="Select Project Template"
             onChange={(e) => setSelectedTemplateId(e.target.value)}
             sx={{
               color: 'white',
-              bgcolor: '#131C2E',
-              '& fieldset': { borderColor: '#334155' },
-              '& .MuiSvgIcon-root': { color: '#94A3B8' },
+              bgcolor: 'rgba(8, 9, 13, 0.6)',
+              borderRadius: '10px',
+              '& fieldset': { borderColor: 'var(--cf-border)' },
+              '&:hover fieldset': { borderColor: 'var(--cf-accent-primary)' },
+              '& .MuiSvgIcon-root': { color: 'var(--cf-text-muted)' },
             }}
           >
             <MenuItem value="">
@@ -178,7 +174,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
       </Box>
 
       {/* Column Mapping Grid */}
-      <Typography variant="overline" color="#64748B" fontWeight={700} letterSpacing="0.08em" display="block" mb={1.5}>
+      <Typography variant="overline" color="var(--cf-text-muted)" fontWeight={700} letterSpacing="0.08em" display="block" mb={1.5}>
         Spreadsheet Columns ({dataset.headers.length})
       </Typography>
 
@@ -191,14 +187,19 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
               key={col}
               sx={{
                 p: 2,
-                bgcolor: '#0F172A',
-                borderRadius: 2,
-                border: `1px solid ${currentTarget ? '#334155' : '#1E293B'}`,
+                bgcolor: 'rgba(16, 19, 26, 0.6)',
+                borderRadius: '12px',
+                border: `1px solid ${currentTarget ? 'rgba(99, 102, 241, 0.3)' : 'var(--cf-border)'}`,
                 display: 'flex',
                 flexDirection: { xs: 'column', md: 'row' },
                 alignItems: { xs: 'flex-start', md: 'center' },
                 justifyContent: 'space-between',
                 gap: 2,
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  borderColor: 'rgba(99, 102, 241, 0.4)',
+                  bgcolor: 'rgba(16, 19, 26, 0.8)',
+                },
               }}
             >
               {/* Left: Spreadsheet Column */}
@@ -206,13 +207,13 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
                 <Typography variant="body2" fontWeight={700} color="white">
                   {col}
                 </Typography>
-                <Typography variant="caption" color="#64748B">
+                <Typography variant="caption" color="var(--cf-text-muted)">
                   Spreadsheet Header
                 </Typography>
               </Box>
 
               {/* Center: Mapping Indicator */}
-              <Box display="flex" alignItems="center" gap={1} color="#64748B">
+              <Box display="flex" alignItems="center" gap={1} color="var(--cf-text-muted)">
                 <Typography variant="caption" sx={{ fontStyle: 'italic' }}>
                   maps to
                 </Typography>
@@ -223,16 +224,18 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
 
               {/* Right: Target Field Selector */}
               <FormControl size="small" sx={{ minWidth: 260 }}>
-                <InputLabel sx={{ color: '#94A3B8' }}>Certificate Field</InputLabel>
+                <InputLabel sx={{ color: 'var(--cf-text-muted)' }}>Certificate Field</InputLabel>
                 <Select
                   value={currentTarget}
                   label="Certificate Field"
                   onChange={(e) => handleFieldChange(col, e.target.value)}
                   sx={{
                     color: 'white',
-                    bgcolor: '#131C2E',
-                    '& fieldset': { borderColor: '#334155' },
-                    '& .MuiSvgIcon-root': { color: '#94A3B8' },
+                    bgcolor: 'rgba(8, 9, 13, 0.6)',
+                    borderRadius: '8px',
+                    '& fieldset': { borderColor: 'var(--cf-border)' },
+                    '&:hover fieldset': { borderColor: 'var(--cf-accent-primary)' },
+                    '& .MuiSvgIcon-root': { color: 'var(--cf-text-muted)' },
                   }}
                 >
                   <MenuItem value="">
@@ -243,17 +246,7 @@ export const ColumnMapping: React.FC<ColumnMappingProps> = ({
                       <Box display="flex" alignItems="center" justifyContent="space-between" width="100%" gap={2}>
                         <span>{f.label}</span>
                         {f.required && (
-                          <Chip
-                            label="Required"
-                            size="small"
-                            sx={{
-                              bgcolor: 'rgba(239, 68, 68, 0.15)',
-                              color: '#FCA5A5',
-                              fontSize: '0.65rem',
-                              height: 18,
-                              fontWeight: 700,
-                            }}
-                          />
+                          <CFBadge variant="danger" size="sm" label="Required" />
                         )}
                       </Box>
                     </MenuItem>

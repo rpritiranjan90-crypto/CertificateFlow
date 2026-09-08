@@ -9,7 +9,6 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Chip,
   IconButton,
   Tooltip,
   TextField,
@@ -28,12 +27,10 @@ import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ImageIcon from '@mui/icons-material/Image';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 
 import { Certificate } from '../../types/certificate';
+import { CFBadge } from '../../components/ui/CFBadge';
 
 interface CertificateListProps {
   certificates: Certificate[];
@@ -70,39 +67,6 @@ export const CertificateList: React.FC<CertificateListProps> = ({
 }) => {
   const totalPages = Math.ceil(total / pageSize);
 
-  const getStatusChip = (status: string) => {
-    if (status === 'generated') {
-      return (
-        <Chip
-          icon={<CheckCircleOutlineIcon sx={{ fontSize: 16, color: '#34D399 !important' }} />}
-          label="GENERATED"
-          size="small"
-          sx={{
-            bgcolor: 'rgba(16, 185, 129, 0.15)',
-            color: '#34D399',
-            border: '1px solid #059669',
-            fontWeight: 700,
-            fontSize: '0.65rem',
-          }}
-        />
-      );
-    }
-    return (
-      <Chip
-        icon={<ErrorOutlineIcon sx={{ fontSize: 16, color: '#F87171 !important' }} />}
-        label="FAILED"
-        size="small"
-        sx={{
-          bgcolor: 'rgba(239, 68, 68, 0.15)',
-          color: '#F87171',
-          border: '1px solid #DC2626',
-          fontWeight: 700,
-          fontSize: '0.65rem',
-        }}
-      />
-    );
-  };
-
   return (
     <Box>
       {/* Search & Filter Toolbar */}
@@ -123,15 +87,16 @@ export const CertificateList: React.FC<CertificateListProps> = ({
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: '#64748B' }} />
+                  <SearchIcon sx={{ color: 'var(--cf-text-muted)' }} />
                 </InputAdornment>
               ),
             }}
             sx={{
               flexGrow: 1,
-              bgcolor: '#131C2E',
-              borderRadius: 2,
-              '& .MuiOutlinedInput-notchedOutline': { borderColor: '#334155' },
+              bgcolor: 'rgba(8, 9, 13, 0.6)',
+              borderRadius: '10px',
+              '& .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--cf-border)' },
+              '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--cf-accent-primary)' },
               '& .MuiInputBase-input': { color: 'white' },
             }}
           />
@@ -142,10 +107,12 @@ export const CertificateList: React.FC<CertificateListProps> = ({
               onChange={(e) => onStatusFilterChange(e.target.value)}
               displayEmpty
               sx={{
-                bgcolor: '#131C2E',
+                bgcolor: 'rgba(8, 9, 13, 0.6)',
+                borderRadius: '10px',
                 color: 'white',
-                '& fieldset': { borderColor: '#334155' },
-                '& .MuiSvgIcon-root': { color: '#94A3B8' },
+                '& fieldset': { borderColor: 'var(--cf-border)' },
+                '&:hover fieldset': { borderColor: 'var(--cf-accent-primary)' },
+                '& .MuiSvgIcon-root': { color: 'var(--cf-text-muted)' },
               }}
             >
               <MenuItem value="">All Statuses</MenuItem>
@@ -157,7 +124,7 @@ export const CertificateList: React.FC<CertificateListProps> = ({
 
         {/* Pagination Controls */}
         <Box display="flex" alignItems="center" gap={1} justifyContent={{ xs: 'space-between', sm: 'flex-end' }}>
-          <Typography variant="caption" color="#94A3B8">
+          <Typography variant="caption" color="var(--cf-text-muted)">
             Showing {total === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
           </Typography>
 
@@ -165,7 +132,14 @@ export const CertificateList: React.FC<CertificateListProps> = ({
             size="small"
             disabled={page <= 1 || loading}
             onClick={() => onPageChange(page - 1)}
-            sx={{ color: '#94A3B8', border: '1px solid #334155', '&:disabled': { opacity: 0.3 } }}
+            sx={{
+              color: 'var(--cf-text-muted)',
+              border: '1px solid var(--cf-border)',
+              borderRadius: '8px',
+              bgcolor: 'rgba(255,255,255,0.02)',
+              '&:disabled': { opacity: 0.3 },
+              '&:hover': { bgcolor: 'rgba(255,255,255,0.06)' },
+            }}
           >
             <NavigateBeforeIcon fontSize="small" />
           </IconButton>
@@ -178,7 +152,14 @@ export const CertificateList: React.FC<CertificateListProps> = ({
             size="small"
             disabled={page >= totalPages || loading}
             onClick={() => onPageChange(page + 1)}
-            sx={{ color: '#94A3B8', border: '1px solid #334155', '&:disabled': { opacity: 0.3 } }}
+            sx={{
+              color: 'var(--cf-text-muted)',
+              border: '1px solid var(--cf-border)',
+              borderRadius: '8px',
+              bgcolor: 'rgba(255,255,255,0.02)',
+              '&:disabled': { opacity: 0.3 },
+              '&:hover': { bgcolor: 'rgba(255,255,255,0.06)' },
+            }}
           >
             <NavigateNextIcon fontSize="small" />
           </IconButton>
@@ -189,35 +170,36 @@ export const CertificateList: React.FC<CertificateListProps> = ({
       <TableContainer
         component={Paper}
         sx={{
-          bgcolor: '#131C2E',
-          borderRadius: 3,
-          border: '1px solid #1E293B',
+          bgcolor: 'rgba(16, 19, 26, 0.7)',
+          backgroundImage: 'none',
+          borderRadius: '14px',
+          border: '1px solid var(--cf-border)',
           overflow: 'hidden',
-          boxShadow: '0 4px 20px -2px rgba(0,0,0,0.4)',
+          boxShadow: '0 8px 30px -4px rgba(0,0,0,0.5)',
         }}
       >
         <Table size="medium">
-          <TableHead sx={{ bgcolor: '#0B0F19' }}>
+          <TableHead sx={{ bgcolor: 'rgba(8, 9, 13, 0.95)' }}>
             <TableRow>
-              <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableCell sx={{ color: 'var(--cf-text-muted)', fontWeight: 700, fontSize: '0.75rem', borderColor: 'var(--cf-border)' }}>
                 CERTIFICATE ID
               </TableCell>
-              <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableCell sx={{ color: 'var(--cf-text-muted)', fontWeight: 700, fontSize: '0.75rem', borderColor: 'var(--cf-border)' }}>
                 RECIPIENT NAME
               </TableCell>
-              <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableCell sx={{ color: 'var(--cf-text-muted)', fontWeight: 700, fontSize: '0.75rem', borderColor: 'var(--cf-border)' }}>
                 FORMAT
               </TableCell>
-              <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableCell sx={{ color: 'var(--cf-text-muted)', fontWeight: 700, fontSize: '0.75rem', borderColor: 'var(--cf-border)' }}>
                 STATUS
               </TableCell>
-              <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableCell sx={{ color: 'var(--cf-text-muted)', fontWeight: 700, fontSize: '0.75rem', borderColor: 'var(--cf-border)' }}>
                 VERIFICATION
               </TableCell>
-              <TableCell sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableCell sx={{ color: 'var(--cf-text-muted)', fontWeight: 700, fontSize: '0.75rem', borderColor: 'var(--cf-border)' }}>
                 CREATED
               </TableCell>
-              <TableCell align="right" sx={{ color: '#94A3B8', fontWeight: 700, fontSize: '0.75rem', borderColor: '#1E293B' }}>
+              <TableCell align="right" sx={{ color: 'var(--cf-text-muted)', fontWeight: 700, fontSize: '0.75rem', borderColor: 'var(--cf-border)' }}>
                 ACTIONS
               </TableCell>
             </TableRow>
@@ -226,18 +208,18 @@ export const CertificateList: React.FC<CertificateListProps> = ({
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={7} align="center" sx={{ py: 8, borderColor: '#1E293B' }}>
-                  <CircularProgress size={36} sx={{ color: '#6366F1', mb: 1 }} />
-                  <Typography color="#94A3B8">Loading certificates...</Typography>
+                <TableCell colSpan={7} align="center" sx={{ py: 8, borderColor: 'var(--cf-border)' }}>
+                  <CircularProgress size={36} sx={{ color: 'var(--cf-accent-primary)', mb: 1 }} />
+                  <Typography color="var(--cf-text-muted)">Loading certificates...</Typography>
                 </TableCell>
               </TableRow>
             ) : certificates.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} align="center" sx={{ py: 8, borderColor: '#1E293B' }}>
+                <TableCell colSpan={7} align="center" sx={{ py: 8, borderColor: 'var(--cf-border)' }}>
                   <Typography variant="body1" color="#CBD5E1" fontWeight={600} mb={0.5}>
                     No certificates found
                   </Typography>
-                  <Typography variant="body2" color="#64748B">
+                  <Typography variant="body2" color="var(--cf-text-muted)">
                     {search ? 'Try adjusting your search filters.' : 'Click "Generate Certificates" above to create your first batch.'}
                   </Typography>
                 </TableCell>
@@ -251,60 +233,52 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                   <TableRow
                     key={cert.id}
                     sx={{
-                      '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' },
-                      borderColor: '#1E293B',
+                      '&:hover': { bgcolor: 'rgba(255,255,255,0.03)' },
+                      borderColor: 'var(--cf-border)',
                     }}
                   >
                     {/* Certificate ID */}
-                    <TableCell sx={{ borderColor: '#1E293B', color: 'white', fontWeight: 600, fontFamily: 'monospace' }}>
+                    <TableCell sx={{ borderColor: 'var(--cf-border)', color: 'white', fontWeight: 600, fontFamily: 'monospace' }}>
                       {cert.certificate_id}
                     </TableCell>
 
                     {/* Recipient Name */}
-                    <TableCell sx={{ borderColor: '#1E293B', color: '#F1F5F9', fontWeight: 600 }}>
+                    <TableCell sx={{ borderColor: 'var(--cf-border)', color: '#F1F5F9', fontWeight: 600 }}>
                       {cert.recipient_name}
                     </TableCell>
 
                     {/* Format */}
-                    <TableCell sx={{ borderColor: '#1E293B' }}>
-                      <Chip
-                        icon={isPdf ? <PictureAsPdfIcon fontSize="small" /> : <ImageIcon fontSize="small" />}
-                        label={cert.output_format.toUpperCase()}
-                        size="small"
-                        sx={{
-                          height: 22,
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          bgcolor: isPdf ? 'rgba(239, 68, 68, 0.15)' : 'rgba(56, 189, 248, 0.15)',
-                          color: isPdf ? '#F87171' : '#38BDF8',
-                          border: `1px solid ${isPdf ? 'rgba(239, 68, 68, 0.3)' : 'rgba(56, 189, 248, 0.3)'}`,
-                        }}
-                      />
+                    <TableCell sx={{ borderColor: 'var(--cf-border)' }}>
+                      <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                        isPdf
+                          ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                          : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
+                      }`}>
+                        {isPdf ? <PictureAsPdfIcon sx={{ fontSize: 13 }} /> : <ImageIcon sx={{ fontSize: 13 }} />}
+                        {cert.output_format.toUpperCase()}
+                      </span>
                     </TableCell>
 
                     {/* Status */}
-                    <TableCell sx={{ borderColor: '#1E293B' }}>
-                      {getStatusChip(cert.status)}
+                    <TableCell sx={{ borderColor: 'var(--cf-border)' }}>
+                      {cert.status === 'generated' ? (
+                        <CFBadge variant="success" dot label="Generated" />
+                      ) : (
+                        <CFBadge variant="danger" dot label="Failed" />
+                      )}
                     </TableCell>
 
                     {/* Verification Status */}
-                    <TableCell sx={{ borderColor: '#1E293B' }}>
-                      <Chip
-                        label={isRevoked ? 'REVOKED' : 'VALID'}
-                        size="small"
-                        sx={{
-                          height: 22,
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          bgcolor: isRevoked ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                          color: isRevoked ? '#F87171' : '#34D399',
-                          border: `1px solid ${isRevoked ? '#DC2626' : '#059669'}`,
-                        }}
-                      />
+                    <TableCell sx={{ borderColor: 'var(--cf-border)' }}>
+                      {isRevoked ? (
+                        <CFBadge variant="danger" label="Revoked" />
+                      ) : (
+                        <CFBadge variant="success" label="Valid" />
+                      )}
                     </TableCell>
 
                     {/* Date */}
-                    <TableCell sx={{ borderColor: '#1E293B', color: '#94A3B8', fontSize: '0.85rem' }}>
+                    <TableCell sx={{ borderColor: 'var(--cf-border)', color: 'var(--cf-text-muted)', fontSize: '0.85rem' }}>
                       {new Date(cert.created_at).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
@@ -313,7 +287,7 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                     </TableCell>
 
                     {/* Actions */}
-                    <TableCell align="right" sx={{ borderColor: '#1E293B' }}>
+                    <TableCell align="right" sx={{ borderColor: 'var(--cf-border)' }}>
                       <Stack direction="row" spacing={1} justifyContent="flex-end">
                         {cert.status === 'generated' && (
                           <>
@@ -324,7 +298,8 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                                 sx={{
                                   color: '#A855F7',
                                   bgcolor: 'rgba(168, 85, 247, 0.1)',
-                                  '&:hover': { bgcolor: 'rgba(168, 85, 247, 0.2)' },
+                                  border: '1px solid rgba(168, 85, 247, 0.2)',
+                                  '&:hover': { bgcolor: 'rgba(168, 85, 247, 0.25)' },
                                 }}
                               >
                                 <VerifiedUserIcon fontSize="small" />
@@ -338,7 +313,8 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                                 sx={{
                                   color: '#38BDF8',
                                   bgcolor: 'rgba(56, 189, 248, 0.1)',
-                                  '&:hover': { bgcolor: 'rgba(56, 189, 248, 0.2)' },
+                                  border: '1px solid rgba(56, 189, 248, 0.2)',
+                                  '&:hover': { bgcolor: 'rgba(56, 189, 248, 0.25)' },
                                 }}
                               >
                                 <VisibilityIcon fontSize="small" />
@@ -352,7 +328,8 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                                 sx={{
                                   color: '#10B981',
                                   bgcolor: 'rgba(16, 185, 129, 0.1)',
-                                  '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.2)' },
+                                  border: '1px solid rgba(16, 185, 129, 0.2)',
+                                  '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.25)' },
                                 }}
                               >
                                 <DownloadIcon fontSize="small" />
@@ -368,7 +345,8 @@ export const CertificateList: React.FC<CertificateListProps> = ({
                             sx={{
                               color: '#EF4444',
                               bgcolor: 'rgba(239, 68, 68, 0.1)',
-                              '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.2)' },
+                              border: '1px solid rgba(239, 68, 68, 0.2)',
+                              '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.25)' },
                             }}
                           >
                             <DeleteOutlineIcon fontSize="small" />

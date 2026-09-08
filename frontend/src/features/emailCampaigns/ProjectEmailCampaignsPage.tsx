@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { fetchApi } from '../../services/api';
 import { Project } from '../../types/project';
 import {
@@ -11,6 +11,22 @@ import {
   getEmailProviderConfig,
   deleteEmailCampaign,
 } from '../../services/emailCampaignService';
+import { ProjectTabBar } from '@/components/layout/ProjectTabBar';
+import {
+  CFCard,
+  CFButton,
+  CFBadge,
+  CFPageHeader,
+  CFEmptyState,
+  CFSkeleton,
+} from '@/components/ui';
+import {
+  Mail,
+  Settings,
+  Plus,
+  Trash2,
+  AlertTriangle,
+} from 'lucide-react';
 import { EmailProviderSettings } from './EmailProviderSettings';
 import { CreateEmailCampaignDialog } from './CreateEmailCampaignDialog';
 import { EmailCampaignProgress } from './EmailCampaignProgress';
@@ -18,7 +34,6 @@ import { EmailDeliveryList } from './EmailDeliveryList';
 
 export const ProjectEmailCampaignsPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
-
 
   const [project, setProject] = useState<Project | null>(null);
   const [campaigns, setCampaigns] = useState<EmailCampaign[]>([]);
@@ -92,180 +107,165 @@ export const ProjectEmailCampaignsPage: React.FC = () => {
     }
   };
 
+  const getCampaignStatusBadge = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return <CFBadge variant="success" dot label="Completed" />;
+      case 'completed_with_errors':
+        return <CFBadge variant="warning" dot label="Warnings" />;
+      case 'failed':
+        return <CFBadge variant="danger" dot label="Failed" />;
+      case 'sending':
+        return <CFBadge variant="brand" pulse label="Sending" />;
+      default:
+        return <CFBadge variant="neutral" label="Draft" />;
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Header Bar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/dashboard"
-              className="text-slate-500 hover:text-slate-800 text-sm font-semibold transition"
-            >
-              ← Dashboard
-            </Link>
-            <span className="text-slate-300">/</span>
-            <h1 className="text-lg font-bold text-slate-900 truncate max-w-xs sm:max-w-md">
-              {project?.name || 'Loading Project...'}
-            </h1>
-          </div>
+    <div className="min-h-screen bg-surface-base text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
+      {/* Project Navigation Tab Bar */}
+      {projectId && (
+        <ProjectTabBar
+          projectId={projectId}
+          currentTab="email-campaigns"
+          projectName={project?.name}
+        />
+      )}
 
-          <div className="flex items-center gap-3">
-            <button
+      {/* Page Header */}
+      <CFPageHeader
+        title="Email Campaigns & Dispatch"
+        description={`Configure SMTP servers and dispatch personalized certificates via bulk email campaigns for ${
+          project?.name || 'this project'
+        }.`}
+        breadcrumbs={[
+          { label: 'Projects', href: '/dashboard' },
+          { label: project?.name || 'Project', href: `/projects/${projectId}/certificates` },
+          { label: 'Email Campaigns' },
+        ]}
+        actions={
+          <div className="flex items-center space-x-3">
+            <CFButton
+              variant="secondary"
               onClick={() => setIsSettingsOpen(true)}
-              className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition flex items-center gap-1.5"
+              icon={<Settings className="w-4 h-4" />}
             >
-              ⚙️ SMTP Settings
+              SMTP Settings
               {providerConfig?.enabled && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" title="SMTP Active" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] ml-1" />
               )}
-            </button>
+            </CFButton>
 
-            <button
+            <CFButton
+              variant="primary"
               onClick={() => setIsCreateOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition"
+              icon={<Plus className="w-4 h-4" />}
             >
-              + Create Campaign
-            </button>
+              Create Campaign
+            </CFButton>
           </div>
-        </div>
+        }
+      />
 
-        {/* Tab Navigation */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-8 border-t border-slate-100">
-          <Link
-            to={`/projects/${projectId}/templates`}
-            className="py-3 text-sm font-semibold text-slate-500 hover:text-slate-800 transition"
-          >
-            Templates
-          </Link>
-          <Link
-            to={`/projects/${projectId}/datasets`}
-            className="py-3 text-sm font-semibold text-slate-500 hover:text-slate-800 transition"
-          >
-            Datasets & Validation
-          </Link>
-          <Link
-            to={`/projects/${projectId}/certificates`}
-            className="py-3 text-sm font-semibold text-slate-500 hover:text-slate-800 transition"
-          >
-            Certificates
-          </Link>
-          <span className="py-3 text-sm font-bold text-blue-600 border-b-2 border-blue-600">
-            Email Campaigns
-          </span>
-          <Link
-            to={`/projects/${projectId}/analytics`}
-            className="py-3 text-sm font-semibold text-slate-500 hover:text-slate-800 transition"
-          >
-            Analytics
-          </Link>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+      {/* Main Content Body */}
+      <div className="mt-6 space-y-6">
         {error && (
-          <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-2xl">
-            {error}
+          <div className="p-4 rounded-cf-md bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-center space-x-3">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
-        {/* Provider Warning if not configured */}
+        {/* Provider Warning Banner if SMTP not configured */}
         {!loading && !providerConfig?.enabled && (
-          <div className="p-4 bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-2xl flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-lg">⚠️</span>
+          <div className="p-4 rounded-cf-md bg-amber-500/10 border border-amber-500/20 text-amber-300 text-sm flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0" />
               <span>
-                <strong>SMTP Provider not configured.</strong> Outbound email delivery requires SMTP server settings.
+                <strong>SMTP Server Not Configured:</strong> Outbound email delivery requires SMTP server credentials.
               </span>
             </div>
-            <button
+            <CFButton
+              variant="secondary"
+              size="sm"
               onClick={() => setIsSettingsOpen(true)}
-              className="px-3 py-1 text-xs font-bold text-amber-900 bg-amber-200 hover:bg-amber-300 rounded-lg transition"
             >
               Configure SMTP
-            </button>
+            </CFButton>
           </div>
         )}
 
         {loading ? (
-          <div className="py-16 text-center text-slate-400">Loading email campaigns...</div>
-        ) : campaigns.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center max-w-xl mx-auto shadow-sm my-8 space-y-4">
-            <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mx-auto">
-              ✉️
-            </div>
-            <h3 className="text-xl font-bold text-slate-900">No Email Campaigns Yet</h3>
-            <p className="text-sm text-slate-500">
-              Create an email campaign to send personalized certificates to your verified dataset recipients.
-            </p>
-            <div className="pt-2">
-              <button
-                onClick={() => setIsCreateOpen(true)}
-                className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition"
-              >
-                + Create First Campaign
-              </button>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <CFSkeleton variant="card" height={320} className="lg:col-span-1" />
+            <div className="lg:col-span-2 space-y-4">
+              <CFSkeleton variant="card" height={160} />
+              <CFSkeleton variant="card" height={240} />
             </div>
           </div>
+        ) : campaigns.length === 0 ? (
+          <CFEmptyState
+            icon={<Mail className="w-8 h-8" />}
+            title="No Email Campaigns Created Yet"
+            description="Create an email campaign to dispatch personalized certificate attachments and verification tokens to your verified dataset recipients."
+            action={
+              <CFButton
+                variant="primary"
+                onClick={() => setIsCreateOpen(true)}
+                icon={<Plus className="w-4 h-4" />}
+              >
+                Create First Campaign
+              </CFButton>
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Campaign Sidebar List */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 lg:col-span-1 h-fit">
-              <div className="flex justify-between items-center px-1 pb-2 border-b border-slate-100">
-                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+            <CFCard className="p-4 space-y-3 lg:col-span-1 h-fit">
+              <div className="flex justify-between items-center px-1 pb-3 border-b border-surface-border">
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   Campaigns ({campaigns.length})
                 </h3>
               </div>
 
-              <div className="space-y-2 max-h-[600px] overflow-y-auto">
-                {campaigns.map((c) => (
-                  <div
-                    key={c.id}
-                    onClick={() => setSelectedCampaign(c)}
-                    className={`p-3.5 rounded-xl border cursor-pointer transition flex flex-col justify-between ${
-                      selectedCampaign?.id === c.id
-                        ? 'bg-blue-50/70 border-blue-300 shadow-sm'
-                        : 'bg-white border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex justify-between items-start gap-2">
-                      <span className="font-bold text-sm text-slate-900 line-clamp-1">{c.name}</span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteCampaign(c.id);
-                        }}
-                        className="text-slate-300 hover:text-rose-500 text-xs p-0.5"
-                        title="Delete campaign"
-                      >
-                        🗑️
-                      </button>
-                    </div>
+              <div className="space-y-2.5 max-h-[620px] overflow-y-auto pr-1">
+                {campaigns.map((c) => {
+                  const isSelected = selectedCampaign?.id === c.id;
+                  return (
+                    <div
+                      key={c.id}
+                      onClick={() => setSelectedCampaign(c)}
+                      className={`p-3.5 rounded-cf-md border cursor-pointer transition-all ${
+                        isSelected
+                          ? 'bg-brand-primary/15 border-brand-primary/40 shadow-sm'
+                          : 'bg-surface-elevated/40 border-surface-border hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex justify-between items-start gap-2">
+                        <span className="font-bold text-sm text-white line-clamp-1">{c.name}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCampaign(c.id);
+                          }}
+                          className="text-slate-400 hover:text-rose-400 text-xs p-1 rounded hover:bg-rose-500/10 transition-colors"
+                          title="Delete campaign"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
 
-                    <div className="flex justify-between items-center text-xs text-slate-500 mt-2">
-                      <span>{c.total_count} recipients</span>
-                      <span
-                        className={`font-semibold capitalize ${
-                          c.status === 'completed'
-                            ? 'text-emerald-600'
-                            : c.status === 'completed_with_errors'
-                            ? 'text-amber-600'
-                            : c.status === 'failed'
-                            ? 'text-rose-600'
-                            : c.status === 'sending'
-                            ? 'text-blue-600'
-                            : 'text-slate-500'
-                        }`}
-                      >
-                        {c.status.replace(/_/g, ' ')}
-                      </span>
+                      <div className="flex justify-between items-center text-xs text-slate-400 mt-2.5 pt-2 border-t border-surface-border/50">
+                        <span>{c.total_count} recipients</span>
+                        {getCampaignStatusBadge(c.status)}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
-            </div>
+            </CFCard>
 
             {/* Selected Campaign Details */}
             <div className="lg:col-span-2 space-y-6">
@@ -291,7 +291,7 @@ export const ProjectEmailCampaignsPage: React.FC = () => {
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* Dialogs */}
       {projectId && (
@@ -316,3 +316,4 @@ export const ProjectEmailCampaignsPage: React.FC = () => {
     </div>
   );
 };
+export default ProjectEmailCampaignsPage;

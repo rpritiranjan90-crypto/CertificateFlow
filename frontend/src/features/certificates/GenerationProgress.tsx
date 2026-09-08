@@ -3,17 +3,14 @@ import {
   Box,
   Typography,
   LinearProgress,
-  Button,
-  Chip,
   Stack,
   Alert,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 
 import { GenerationJob } from '../../types/certificate';
+import { CFButton } from '../../components/ui/CFButton';
+import { CFBadge } from '../../components/ui/CFBadge';
 
 interface GenerationProgressProps {
   job: GenerationJob;
@@ -28,131 +25,84 @@ export const GenerationProgress: React.FC<GenerationProgressProps> = ({
 }) => {
   const isFinished = job.status === 'completed' || job.status === 'completed_with_errors' || job.status === 'failed';
 
-  const getStatusDisplay = () => {
+  const getStatusBadge = () => {
     switch (job.status) {
       case 'completed':
-        return {
-          label: 'GENERATION COMPLETE',
-          color: '#10B981',
-          bg: 'rgba(16, 185, 129, 0.15)',
-          border: '#059669',
-          icon: <CheckCircleIcon sx={{ fontSize: 18 }} />,
-        };
+        return <CFBadge variant="success" dot label="Generation Complete" />;
       case 'completed_with_errors':
-        return {
-          label: 'COMPLETED WITH WARNINGS',
-          color: '#FBBF24',
-          bg: 'rgba(245, 158, 11, 0.15)',
-          border: '#D97706',
-          icon: <WarningAmberIcon sx={{ fontSize: 18 }} />,
-        };
+        return <CFBadge variant="warning" dot label="Completed With Warnings" />;
       case 'failed':
-        return {
-          label: 'GENERATION FAILED',
-          color: '#F87171',
-          bg: 'rgba(239, 68, 68, 0.15)',
-          border: '#DC2626',
-          icon: <ErrorOutlineIcon sx={{ fontSize: 18 }} />,
-        };
+        return <CFBadge variant="danger" dot label="Generation Failed" />;
       default:
-        return {
-          label: 'GENERATING...',
-          color: '#60A5FA',
-          bg: 'rgba(59, 130, 246, 0.15)',
-          border: '#2563EB',
-          icon: null,
-        };
+        return <CFBadge variant="brand" pulse label="Rendering Certificates..." />;
     }
   };
-
-  const statusStyle = getStatusDisplay();
 
   return (
     <Box
       sx={{
         p: 3,
-        bgcolor: '#131C2E',
-        borderRadius: 3,
-        border: `1px solid ${statusStyle.border}`,
+        bgcolor: 'rgba(16, 19, 26, 0.8)',
+        borderRadius: '14px',
+        border: '1px solid var(--cf-border)',
         mb: 4,
-        boxShadow: '0 8px 24px -6px rgba(0,0,0,0.5)',
+        boxShadow: '0 8px 32px -6px rgba(0,0,0,0.6)',
       }}
     >
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2} flexWrap="wrap" gap={1.5}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Chip
-            icon={statusStyle.icon || undefined}
-            label={statusStyle.label}
-            size="small"
-            sx={{
-              bgcolor: statusStyle.bg,
-              color: statusStyle.color,
-              border: `1px solid ${statusStyle.border}`,
-              fontWeight: 700,
-              fontSize: '0.75rem',
-            }}
-          />
-          <Typography variant="body2" color="#94A3B8">
+          {getStatusBadge()}
+          <Typography variant="body2" color="var(--cf-text-muted)">
             Batch ID: <span style={{ color: '#CBD5E1', fontFamily: 'monospace' }}>{job.id.slice(0, 8)}</span> • Format: <strong style={{ color: 'white' }}>{job.output_format.toUpperCase()}</strong>
           </Typography>
         </Stack>
 
         <Stack direction="row" spacing={1.5}>
           {isFinished && job.success_count > 0 && (
-            <Button
-              variant="contained"
-              size="small"
+            <CFButton
+              variant="primary"
+              size="sm"
               startIcon={<DownloadIcon />}
               onClick={onDownloadZip}
-              sx={{
-                bgcolor: '#10B981',
-                fontWeight: 600,
-                textTransform: 'none',
-                '&:hover': { bgcolor: '#059669' },
-              }}
             >
               Download Batch ZIP
-            </Button>
+            </CFButton>
           )}
 
           {isFinished && (
-            <Button
-              variant="outlined"
-              size="small"
+            <CFButton
+              variant="ghost"
+              size="sm"
               onClick={onDismiss}
-              sx={{
-                color: '#94A3B8',
-                borderColor: '#334155',
-                textTransform: 'none',
-                '&:hover': { color: 'white', borderColor: '#64748B' },
-              }}
             >
               Dismiss
-            </Button>
+            </CFButton>
           )}
         </Stack>
       </Box>
 
       {/* Progress Bar */}
-      <Box mb={2}>
+      <Box mb={1}>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={0.5}>
-          <Typography variant="caption" color="#94A3B8">
-            Progress: {job.progress.toFixed(0)}% ({job.success_count + job.failed_count} / {job.total_count} processed)
+          <Typography variant="caption" color="var(--cf-text-muted)">
+            Progress: {typeof job?.progress === 'number' ? `${job.progress.toFixed(0)}%` : '0%'} ({(job?.success_count || 0) + (job?.failed_count || 0)} / {job?.total_count || 0} processed)
           </Typography>
-          <Typography variant="caption" fontWeight={700} color={statusStyle.color}>
-            {job.success_count} Successful • {job.failed_count} Failed
+          <Typography variant="caption" fontWeight={700} color="#34D399">
+            {job?.success_count || 0} Successful {(job?.failed_count || 0) > 0 && `• ${job.failed_count} Failed`}
           </Typography>
         </Box>
         <LinearProgress
           variant="determinate"
-          value={job.progress}
+          value={typeof job?.progress === 'number' ? job.progress : 0}
           sx={{
             height: 8,
-            borderRadius: 4,
-            bgcolor: '#0B0F19',
+            borderRadius: '4px',
+            bgcolor: 'rgba(8, 9, 13, 0.8)',
             '& .MuiLinearProgress-bar': {
-              bgcolor: job.failed_count > 0 && job.success_count === 0 ? '#EF4444' : '#6366F1',
-              borderRadius: 4,
+              background: job.failed_count > 0 && job.success_count === 0
+                ? '#EF4444'
+                : 'linear-gradient(90deg, var(--cf-accent-primary), var(--cf-accent-secondary))',
+              borderRadius: '4px',
             },
           }}
         />
@@ -166,7 +116,8 @@ export const GenerationProgress: React.FC<GenerationProgressProps> = ({
             mt: 2,
             bgcolor: 'rgba(245, 158, 11, 0.1)',
             color: '#FCD34D',
-            border: '1px solid #78350F',
+            border: '1px solid rgba(245, 158, 11, 0.3)',
+            borderRadius: '10px',
           }}
         >
           {job.error_summary.errors.length} certificate(s) could not be rendered (e.g. missing required field or overflow).

@@ -4,11 +4,9 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Button,
   TextField,
   Typography,
   Box,
-  CircularProgress,
   Alert,
   MenuItem,
   FormControl,
@@ -18,7 +16,9 @@ import {
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { Template } from '../../types/template';
+import { CFButton } from '../../components/ui/CFButton';
 
 interface UploadDatasetDialogProps {
   open: boolean;
@@ -101,11 +101,11 @@ export const UploadDatasetDialog: React.FC<UploadDatasetDialogProps> = ({
       maxWidth="sm"
       PaperProps={{
         sx: {
-          bgcolor: '#1E293B',
-          backgroundImage: 'none',
-          borderRadius: 3,
-          border: '1px solid #334155',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+          bgcolor: '#10131A',
+          backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 70%)',
+          borderRadius: '18px',
+          border: '1px solid var(--cf-border)',
+          boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(99, 102, 241, 0.15)',
         },
       }}
     >
@@ -114,10 +114,11 @@ export const UploadDatasetDialog: React.FC<UploadDatasetDialogProps> = ({
           <Box display="flex" alignItems="center" gap={1.5}>
             <Box
               sx={{
-                p: 1,
+                p: 1.2,
                 bgcolor: 'rgba(99, 102, 241, 0.15)',
-                borderRadius: 2,
-                color: '#6366F1',
+                border: '1px solid rgba(99, 102, 241, 0.3)',
+                borderRadius: '12px',
+                color: 'var(--cf-accent-primary)',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -128,7 +129,7 @@ export const UploadDatasetDialog: React.FC<UploadDatasetDialogProps> = ({
               <Typography variant="h6" fontWeight={700} color="white">
                 Upload Recipient Spreadsheet
               </Typography>
-              <Typography variant="body2" color="#94A3B8">
+              <Typography variant="body2" color="var(--cf-text-muted)">
                 Import CSV or Excel (.xlsx) file containing recipient records
               </Typography>
             </Box>
@@ -137,7 +138,16 @@ export const UploadDatasetDialog: React.FC<UploadDatasetDialogProps> = ({
 
         <DialogContent sx={{ px: 3, py: 2 }}>
           {error && (
-            <Alert severity="error" sx={{ mb: 2, bgcolor: 'rgba(239, 68, 68, 0.1)', color: '#FCA5A5' }}>
+            <Alert
+              severity="error"
+              sx={{
+                mb: 2.5,
+                bgcolor: 'rgba(239, 68, 68, 0.1)',
+                color: '#FCA5A5',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                borderRadius: '10px',
+              }}
+            >
               {error}
             </Alert>
           )}
@@ -154,38 +164,39 @@ export const UploadDatasetDialog: React.FC<UploadDatasetDialogProps> = ({
           <Box
             onClick={() => !isSubmitting && fileInputRef.current?.click()}
             sx={{
-              p: 3,
-              bgcolor: '#0F172A',
-              borderRadius: 2,
-              border: '2px dashed #334155',
+              p: 3.5,
+              bgcolor: 'rgba(8, 9, 13, 0.6)',
+              borderRadius: '14px',
+              border: `2px dashed ${selectedFile ? 'var(--cf-accent-secondary)' : 'var(--cf-border)'}`,
               textAlign: 'center',
               cursor: isSubmitting ? 'default' : 'pointer',
-              transition: 'all 0.2s',
+              transition: 'all 0.25s ease',
               '&:hover': {
-                borderColor: '#6366F1',
-                bgcolor: 'rgba(99, 102, 241, 0.05)',
+                borderColor: 'var(--cf-accent-primary)',
+                bgcolor: 'rgba(99, 102, 241, 0.04)',
               },
             }}
           >
             {selectedFile ? (
               <Box display="flex" alignItems="center" justifyContent="center" gap={1.5}>
-                <InsertDriveFileOutlinedIcon sx={{ fontSize: 36, color: '#38BDF8' }} />
+                <InsertDriveFileOutlinedIcon sx={{ fontSize: 38, color: '#38BDF8' }} />
                 <Box textAlign="left">
                   <Typography variant="body2" fontWeight={600} color="white">
                     {selectedFile.name}
                   </Typography>
-                  <Typography variant="caption" color="#94A3B8">
-                    {(selectedFile.size / 1024).toFixed(1)} KB • Click to change file
+                  <Typography variant="caption" color="var(--cf-text-muted)">
+                    {(selectedFile.size / 1024).toFixed(1)} KB • Click to choose different file
                   </Typography>
                 </Box>
+                <CheckCircleOutlineIcon sx={{ color: '#34D399', ml: 1 }} />
               </Box>
             ) : (
               <>
-                <CloudUploadIcon sx={{ fontSize: 36, color: '#6366F1', mb: 1 }} />
+                <CloudUploadIcon sx={{ fontSize: 40, color: 'var(--cf-accent-primary)', mb: 1 }} />
                 <Typography variant="body2" fontWeight={600} color="white">
                   Click to browse or drop spreadsheet here
                 </Typography>
-                <Typography variant="caption" color="#64748B" display="block" mt={0.5}>
+                <Typography variant="caption" color="var(--cf-text-muted)" display="block" mt={0.5}>
                   Supports .csv and .xlsx (Max 10MB)
                 </Typography>
               </>
@@ -195,43 +206,45 @@ export const UploadDatasetDialog: React.FC<UploadDatasetDialogProps> = ({
           {/* Dataset Name */}
           <TextField
             label="Dataset Title"
-            placeholder="e.g., Python Workshop Spring 2026 Batch"
+            placeholder="e.g., Spring 2026 Batch"
             fullWidth
             value={datasetName}
             onChange={(e) => setDatasetName(e.target.value)}
+            margin="normal"
             disabled={isSubmitting}
+            InputLabelProps={{ sx: { color: 'var(--cf-text-muted)' } }}
             sx={{
               mt: 2.5,
               '& .MuiOutlinedInput-root': {
+                bgcolor: 'rgba(8, 9, 13, 0.6)',
+                borderRadius: '10px',
                 color: 'white',
-                bgcolor: '#0F172A',
-                '& fieldset': { borderColor: '#334155' },
-                '&:hover fieldset': { borderColor: '#6366F1' },
-                '&.Mui-focused fieldset': { borderColor: '#6366F1' },
+                '& fieldset': { borderColor: 'var(--cf-border)' },
+                '&:hover fieldset': { borderColor: 'var(--cf-accent-primary)' },
               },
-              '& .MuiInputLabel-root': { color: '#94A3B8' },
-              '& .MuiInputLabel-root.Mui-focused': { color: '#6366F1' },
             }}
           />
 
           {/* Optional Template Association */}
-          {templates.length > 0 && (
-            <FormControl fullWidth sx={{ mt: 2 }}>
-              <InputLabel sx={{ color: '#94A3B8' }}>Link Certificate Template (Optional)</InputLabel>
+          {templates && templates.length > 0 && (
+            <FormControl fullWidth margin="normal" size="medium" sx={{ mt: 2 }}>
+              <InputLabel sx={{ color: 'var(--cf-text-muted)' }}>Link to Template (Optional)</InputLabel>
               <Select
                 value={selectedTemplateId}
-                label="Link Certificate Template (Optional)"
+                label="Link to Template (Optional)"
                 onChange={(e) => setSelectedTemplateId(e.target.value)}
                 disabled={isSubmitting}
                 sx={{
                   color: 'white',
-                  bgcolor: '#0F172A',
-                  '& fieldset': { borderColor: '#334155' },
-                  '& .MuiSvgIcon-root': { color: '#94A3B8' },
+                  bgcolor: 'rgba(8, 9, 13, 0.6)',
+                  borderRadius: '10px',
+                  '& fieldset': { borderColor: 'var(--cf-border)' },
+                  '&:hover fieldset': { borderColor: 'var(--cf-accent-primary)' },
+                  '& .MuiSvgIcon-root': { color: 'var(--cf-text-muted)' },
                 }}
               >
                 <MenuItem value="">
-                  <em>None (Map later)</em>
+                  <em style={{ color: 'var(--cf-text-muted)' }}>None (Configure Later)</em>
                 </MenuItem>
                 {templates.map((t) => (
                   <MenuItem key={t.id} value={t.id}>
@@ -243,28 +256,23 @@ export const UploadDatasetDialog: React.FC<UploadDatasetDialogProps> = ({
           )}
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, pb: 3, pt: 1, justifyContent: 'flex-end', gap: 1 }}>
-          <Button
+        <DialogActions sx={{ px: 3, pb: 3, pt: 1, gap: 1 }}>
+          <CFButton
+            variant="ghost"
             onClick={handleClose}
             disabled={isSubmitting}
-            sx={{ color: '#94A3B8', '&:hover': { color: 'white', bgcolor: 'rgba(255,255,255,0.05)' } }}
           >
             Cancel
-          </Button>
-          <Button
+          </CFButton>
+          <CFButton
             type="submit"
-            variant="contained"
-            disabled={isSubmitting || !selectedFile}
-            sx={{
-              bgcolor: '#6366F1',
-              fontWeight: 600,
-              textTransform: 'none',
-              px: 3,
-              '&:hover': { bgcolor: '#4F46E5' },
-            }}
+            variant="primary"
+            disabled={!selectedFile || isSubmitting}
+            loading={isSubmitting}
+            startIcon={<CloudUploadIcon />}
           >
-            {isSubmitting ? <CircularProgress size={20} sx={{ color: 'white' }} /> : 'Upload & Process'}
-          </Button>
+            Upload & Ingest
+          </CFButton>
         </DialogActions>
       </form>
     </Dialog>

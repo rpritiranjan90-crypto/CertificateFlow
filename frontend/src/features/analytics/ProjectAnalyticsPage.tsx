@@ -1,20 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
-  Box,
-  Typography,
-  Tabs,
-  Tab,
-  Button,
-  CircularProgress,
-  Alert,
-} from '@mui/material';
-import {
-  Layers,
-  Database,
-  Award,
-  Mail,
-  BarChart2,
   Download,
   RefreshCw,
   TrendingUp,
@@ -30,10 +16,16 @@ import {
   MetricProgressBar,
 } from './components/AnalyticsCharts';
 import { ReportExportDialog } from '@/features/reports/ReportExportDialog';
+import { ProjectTabBar } from '@/components/layout/ProjectTabBar';
+import {
+  CFCard,
+  CFButton,
+  CFPageHeader,
+  CFSkeleton,
+} from '@/components/ui';
 
 export const ProjectAnalyticsPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
-  const navigate = useNavigate();
 
   const [analytics, setAnalytics] = useState<ProjectAnalyticsResponse | null>(null);
   const [certTrend, setCertTrend] = useState<TimeSeriesResponse | null>(null);
@@ -85,117 +77,61 @@ export const ProjectAnalyticsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Header */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
-        <Box>
-          <Typography variant="h4" fontWeight={700} color="white" gutterBottom sx={{ mb: 0.5 }}>
-            Project Analytics & Insights
-          </Typography>
-          <Typography variant="body2" sx={{ color: '#94A3B8' }}>
-            {analytics?.project_name ? `Operational metrics for ${analytics.project_name}` : 'Detailed project statistics'}
-          </Typography>
-        </Box>
-
-        <Box display="flex" alignItems="center" gap={2}>
-          <Button
-            variant="outlined"
-            onClick={() => navigate('/dashboard')}
-            sx={{
-              color: '#94A3B8',
-              borderColor: '#334155',
-              textTransform: 'none',
-              '&:hover': { color: 'white', borderColor: '#64748B', bgcolor: 'rgba(255,255,255,0.05)' },
-            }}
-          >
-            Back to Dashboard
-          </Button>
-
-          <button
-            onClick={() => setIsExportOpen(true)}
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-brand-primary hover:bg-brand-hover text-white text-xs font-semibold shadow-md shadow-brand-primary/25 transition-all"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export Report</span>
-          </button>
-        </Box>
-      </Box>
-
+    <div className="min-h-screen bg-surface-base text-slate-100 py-8 px-4 sm:px-6 lg:px-8 space-y-6">
       {/* 5-Tab Project Navigation */}
-      <Box sx={{ borderBottom: '1px solid #1E293B', mb: 3 }}>
-        <Tabs
-          value={4}
-          onChange={(_e, val) => {
-            if (val === 0) navigate(`/projects/${projectId}/templates`);
-            if (val === 1) navigate(`/projects/${projectId}/datasets`);
-            if (val === 2) navigate(`/projects/${projectId}/certificates`);
-            if (val === 3) navigate(`/projects/${projectId}/email-campaigns`);
-            if (val === 4) navigate(`/projects/${projectId}/analytics`);
-          }}
-          textColor="inherit"
-          TabIndicatorProps={{ sx: { bgcolor: '#6366F1', height: 3, borderRadius: '3px 3px 0 0' } }}
-        >
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <Layers className="w-4 h-4" />
-                <span>Templates</span>
-              </Box>
-            }
-            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', color: '#94A3B8' }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <Database className="w-4 h-4" />
-                <span>Datasets & Validation</span>
-              </Box>
-            }
-            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', color: '#94A3B8' }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <Award className="w-4 h-4" />
-                <span>Certificates</span>
-              </Box>
-            }
-            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', color: '#94A3B8' }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <Mail className="w-4 h-4" />
-                <span>Email Campaigns</span>
-              </Box>
-            }
-            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', color: '#94A3B8' }}
-          />
-          <Tab
-            label={
-              <Box display="flex" alignItems="center" gap={1}>
-                <BarChart2 className="w-4 h-4 text-indigo-400" />
-                <span className="text-white">Analytics</span>
-              </Box>
-            }
-            sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', color: 'white' }}
-          />
-        </Tabs>
-      </Box>
+      {projectId && (
+        <ProjectTabBar
+          projectId={projectId}
+          currentTab="analytics"
+          projectName={analytics?.project_name}
+        />
+      )}
+
+      {/* Header */}
+      <CFPageHeader
+        title="Project Analytics & Insights"
+        description={analytics?.project_name ? `Operational telemetry and distribution metrics for ${analytics.project_name}` : 'Detailed project statistics'}
+        breadcrumbs={[
+          { label: 'Projects', href: '/dashboard' },
+          { label: analytics?.project_name || 'Project', href: `/projects/${projectId}/email-campaigns` },
+          { label: 'Analytics' },
+        ]}
+        actions={
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={loadData}
+              disabled={loading}
+              title="Refresh Analytics"
+              className="p-2.5 rounded-cf-md bg-surface-card hover:bg-surface-elevated border border-surface-border text-slate-300 hover:text-white transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+
+            <CFButton
+              variant="primary"
+              onClick={() => setIsExportOpen(true)}
+              icon={<Download className="w-4 h-4" />}
+            >
+              Export Report
+            </CFButton>
+          </div>
+        }
+      />
 
       {/* Loading state */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-20 space-y-3">
-          <CircularProgress size={36} sx={{ color: '#6366F1' }} />
-          <p className="text-xs text-slate-400">Loading project analytics...</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <CFSkeleton key={n} variant="card" height={100} />
+          ))}
         </div>
       )}
 
       {/* Error state */}
       {!loading && error && (
-        <Alert severity="error" sx={{ bgcolor: 'rgba(244,63,94,0.1)', color: '#FDA4AF', border: '1px solid rgba(244,63,94,0.3)' }}>
+        <div className="p-4 rounded-cf-md bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm">
           {error}
-        </Alert>
+        </div>
       )}
 
       {/* Content */}
@@ -203,41 +139,41 @@ export const ProjectAnalyticsPage: React.FC = () => {
         <div className="space-y-6">
           {/* KPI Top Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="p-4 rounded-2xl bg-surface-card border border-surface-border">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Templates</span>
+            <CFCard className="p-4">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Templates</span>
               <p className="text-2xl font-bold text-white mt-1">{analytics.summary.templates}</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-surface-card border border-surface-border">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Datasets</span>
+            </CFCard>
+            <CFCard className="p-4">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Datasets</span>
               <p className="text-2xl font-bold text-white mt-1">{analytics.datasets.total}</p>
-              <span className="text-[10px] text-emerald-400">{analytics.datasets.validated} validated</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-surface-card border border-surface-border">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Certificates</span>
+              <span className="text-[10px] text-emerald-400 font-medium">{analytics.datasets.validated} validated</span>
+            </CFCard>
+            <CFCard className="p-4 border-indigo-500/20 bg-indigo-950/10">
+              <span className="text-[10px] uppercase tracking-wider text-indigo-300 font-semibold">Certificates</span>
               <p className="text-2xl font-bold text-indigo-300 mt-1">{analytics.certificates.total}</p>
               <span className="text-[10px] text-slate-400">{analytics.certificates.valid} active</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-surface-card border border-surface-border">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Emails Sent</span>
+            </CFCard>
+            <CFCard className="p-4 border-emerald-500/20 bg-emerald-950/10">
+              <span className="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Emails Sent</span>
               <p className="text-2xl font-bold text-emerald-300 mt-1">{analytics.emails.sent}</p>
               <span className="text-[10px] text-slate-400">{analytics.emails.delivery_rate}% rate</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-surface-card border border-surface-border">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Verifications</span>
+            </CFCard>
+            <CFCard className="p-4 border-cyan-500/20 bg-cyan-950/10">
+              <span className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">Verifications</span>
               <p className="text-2xl font-bold text-cyan-300 mt-1">{analytics.verifications.total_attempts}</p>
-              <span className="text-[10px] text-emerald-400">{analytics.verifications.valid} valid</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-surface-card border border-surface-border">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Revocations</span>
+              <span className="text-[10px] text-emerald-400 font-medium">{analytics.verifications.valid} valid</span>
+            </CFCard>
+            <CFCard className="p-4 border-rose-500/20 bg-rose-950/10">
+              <span className="text-[10px] uppercase tracking-wider text-rose-400 font-semibold">Revocations</span>
               <p className="text-2xl font-bold text-rose-400 mt-1">{analytics.certificates.revoked}</p>
               <span className="text-[10px] text-slate-400">revoked certs</span>
-            </div>
+            </CFCard>
           </div>
 
           {/* Interval Control */}
-          <div className="flex items-center justify-between bg-surface-card p-3 rounded-2xl border border-surface-border">
+          <CFCard className="p-3 flex items-center justify-between">
             <div className="flex items-center space-x-2 text-xs text-slate-300">
-              <TrendingUp className="w-4 h-4 text-brand-secondary" />
+              <TrendingUp className="w-4 h-4 text-cyan-400" />
               <span className="font-semibold">Trend Resolution:</span>
             </div>
             <div className="flex items-center space-x-1.5">
@@ -245,27 +181,27 @@ export const ProjectAnalyticsPage: React.FC = () => {
                 <button
                   key={intvl}
                   onClick={() => setTrendInterval(intvl)}
-                  className={`px-3 py-1 rounded-xl text-xs font-medium capitalize transition-all ${
+                  className={`px-3 py-1 rounded-cf-sm text-xs font-medium capitalize transition-all cursor-pointer ${
                     trendInterval === intvl
-                      ? 'bg-brand-primary text-white font-semibold shadow-sm'
-                      : 'bg-surface-app text-slate-400 hover:text-slate-200'
+                      ? 'bg-brand-primary text-white font-semibold shadow-sm shadow-brand-primary/20'
+                      : 'bg-surface-elevated text-slate-400 hover:text-white'
                   }`}
                 >
                   {intvl}
                 </button>
               ))}
             </div>
-          </div>
+          </CFCard>
 
           {/* Section 1: Certificate Insights */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+            <CFCard className="lg:col-span-2 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white">Certificate Generation Timeline</h3>
                   <p className="text-[11px] text-slate-400">Issued credentials over time</p>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
                   {certTrend?.total || 0} Total in Window
                 </span>
               </div>
@@ -275,9 +211,9 @@ export const ProjectAnalyticsPage: React.FC = () => {
                 gradientId="projCertGrad"
                 label="Certificates"
               />
-            </div>
+            </CFCard>
 
-            <div className="p-6 rounded-2xl bg-surface-card border border-surface-border space-y-5 flex flex-col justify-between">
+            <CFCard className="p-6 space-y-5 flex flex-col justify-between">
               <div>
                 <h3 className="text-sm font-bold text-white">Certificate Status</h3>
                 <p className="text-[11px] text-slate-400 mb-4">Integrity and validity distribution</p>
@@ -309,13 +245,13 @@ export const ProjectAnalyticsPage: React.FC = () => {
                   color="#EC4899"
                 />
               </div>
-            </div>
+            </CFCard>
           </div>
 
           {/* Section 2: Email & Verification Insights */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Email Deliveries Card */}
-            <div className="p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+            <CFCard className="p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white">Email Delivery Performance</h3>
@@ -336,29 +272,29 @@ export const ProjectAnalyticsPage: React.FC = () => {
                 label="Emails Sent"
               />
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-surface-border/60 text-center">
-                <div className="p-2 rounded-xl bg-surface-app">
-                  <span className="text-[10px] text-slate-400">Recipients</span>
+                <div className="p-2 rounded-cf-sm bg-surface-elevated">
+                  <span className="text-[10px] text-slate-400 font-medium">Recipients</span>
                   <p className="text-sm font-bold text-white">{analytics.emails.total_recipients}</p>
                 </div>
-                <div className="p-2 rounded-xl bg-surface-app">
-                  <span className="text-[10px] text-slate-400">Pending</span>
+                <div className="p-2 rounded-cf-sm bg-surface-elevated">
+                  <span className="text-[10px] text-slate-400 font-medium">Pending</span>
                   <p className="text-sm font-bold text-amber-300">{analytics.emails.pending}</p>
                 </div>
-                <div className="p-2 rounded-xl bg-surface-app">
-                  <span className="text-[10px] text-slate-400">Skipped</span>
+                <div className="p-2 rounded-cf-sm bg-surface-elevated">
+                  <span className="text-[10px] text-slate-400 font-medium">Skipped</span>
                   <p className="text-sm font-bold text-slate-400">{analytics.emails.skipped}</p>
                 </div>
               </div>
-            </div>
+            </CFCard>
 
             {/* Public Verifications Card */}
-            <div className="p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+            <CFCard className="p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white">Public Verification Audit</h3>
                   <p className="text-[11px] text-slate-400">QR & manual verification attempts</p>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
                   {analytics.verifications.total_attempts} Lookups
                 </span>
               </div>
@@ -380,12 +316,12 @@ export const ProjectAnalyticsPage: React.FC = () => {
                   label="Verification Lookups"
                 />
               </div>
-            </div>
+            </CFCard>
           </div>
 
           {/* Section 3: Dataset Health & Recent Activity */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+            <CFCard className="p-6 space-y-4">
               <h3 className="text-sm font-bold text-white">Dataset Ingestion Health</h3>
               <p className="text-[11px] text-slate-400">Recipient source data validation status</p>
               <StatusBreakdownDonut
@@ -396,9 +332,9 @@ export const ProjectAnalyticsPage: React.FC = () => {
                 ]}
                 centerLabel="Datasets"
               />
-            </div>
+            </CFCard>
 
-            <div className="lg:col-span-2 p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+            <CFCard className="lg:col-span-2 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white">Recent Project Activity</h3>
@@ -407,7 +343,7 @@ export const ProjectAnalyticsPage: React.FC = () => {
                 <button
                   onClick={loadData}
                   title="Refresh Activity"
-                  className="p-1.5 rounded-lg bg-surface-app text-slate-400 hover:text-white transition-colors"
+                  className="p-1.5 rounded-cf-sm bg-surface-elevated text-slate-400 hover:text-white transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
@@ -418,16 +354,16 @@ export const ProjectAnalyticsPage: React.FC = () => {
                   No activity recorded for this project yet.
                 </div>
               ) : (
-                <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
                   {analytics.recent_activity.map((act) => (
                     <div
                       key={act.id}
-                      className="p-3 rounded-xl bg-surface-app/70 border border-surface-border/70 flex items-start justify-between gap-3 text-xs"
+                      className="p-3 rounded-cf-md bg-surface-elevated/50 border border-surface-border flex items-start justify-between gap-3 text-xs"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center space-x-2">
                           <span className="font-semibold text-slate-200">{act.action}</span>
-                          <span className="text-[10px] uppercase px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                          <span className="text-[10px] uppercase px-1.5 py-0.5 rounded-full bg-surface-elevated text-slate-400 border border-surface-border">
                             {act.entity_type}
                           </span>
                         </div>
@@ -440,7 +376,7 @@ export const ProjectAnalyticsPage: React.FC = () => {
                   ))}
                 </div>
               )}
-            </div>
+            </CFCard>
           </div>
         </div>
       )}
@@ -457,3 +393,4 @@ export const ProjectAnalyticsPage: React.FC = () => {
     </div>
   );
 };
+export default ProjectAnalyticsPage;

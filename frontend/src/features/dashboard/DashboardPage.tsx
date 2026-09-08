@@ -16,10 +16,7 @@ import {
   Calendar,
   Trash2,
   Edit2,
-  ExternalLink,
   AlertTriangle,
-  Loader2,
-  X,
   Layers,
   Award,
   Mail,
@@ -27,11 +24,22 @@ import {
   TrendingUp,
   RefreshCw,
   BarChart2,
+  ArrowRight,
 } from 'lucide-react';
 import {
   TimeSeriesAreaChart,
   StatusBreakdownDonut,
 } from '@/features/analytics/components/AnalyticsCharts';
+import {
+  CFCard,
+  CFKpiCard,
+  CFButton,
+  CFBadge,
+  CFPageHeader,
+  CFEmptyState,
+  CFSkeleton,
+  CFModal,
+} from '@/components/ui';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -216,168 +224,129 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn pb-12">
-      {/* Dashboard Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-surface-border/60 pb-6">
-        <div>
-          <div className="flex items-center space-x-2">
-            <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
-              Operational Dashboard
-            </h1>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              Overview
-            </span>
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Welcome back, {user?.full_name}. Real-time metrics across all your certificate operations.
-          </p>
-        </div>
+    <div className="space-y-8 pb-12">
+      {/* Dashboard Page Header */}
+      <CFPageHeader
+        title="Operational Dashboard"
+        subtitle={`Welcome back, ${user?.full_name || 'Admin'}. Real-time metrics across all your certificate operations.`}
+        badge={
+          <CFBadge variant="brand" size="sm">
+            Workspace Overview
+          </CFBadge>
+        }
+        actions={
+          <>
+            <CFButton
+              variant="glass"
+              size="sm"
+              onClick={() => {
+                loadProjects();
+                loadAnalytics();
+              }}
+              loading={analyticsLoading || projectsLoading}
+              icon={<RefreshCw className={`w-3.5 h-3.5 ${analyticsLoading ? 'animate-spin' : ''}`} />}
+            >
+              Refresh
+            </CFButton>
+            <CFButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setCreateError(null);
+                setIsCreateOpen(true);
+              }}
+              icon={<Plus className="w-4 h-4" />}
+            >
+              New Project
+            </CFButton>
+          </>
+        }
+      />
 
-        <div className="flex items-center space-x-3 self-start md:self-auto">
-          <button
-            onClick={() => {
-              loadProjects();
-              loadAnalytics();
-            }}
-            disabled={analyticsLoading || projectsLoading}
-            title="Refresh Dashboard"
-            className="p-2.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-slate-300 hover:text-white border border-surface-border transition-colors disabled:opacity-60"
-          >
-            <RefreshCw className={`w-4 h-4 ${analyticsLoading ? 'animate-spin text-brand-primary' : ''}`} />
-          </button>
-
-          <button
-            onClick={() => {
-              setCreateError(null);
-              setIsCreateOpen(true);
-            }}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-hover text-white text-sm font-semibold shadow-lg shadow-brand-primary/25 transition-all"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Project</span>
-          </button>
-        </div>
-      </div>
-
-      {/* KPI 6-CARD ROW */}
+      {/* KPI 6-CARD AURORA GRID */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        {/* Projects */}
-        <div className="p-4 rounded-2xl bg-surface-card border border-surface-border shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Projects</span>
-            <FolderPlus className="w-4 h-4 text-indigo-400" />
-          </div>
-          <p className="text-2xl font-bold text-white mt-2">
-            {summary ? summary.projects : projects.length}
-          </p>
-        </div>
-
-        {/* Templates */}
-        <div className="p-4 rounded-2xl bg-surface-card border border-surface-border shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Templates</span>
-            <Layers className="w-4 h-4 text-indigo-400" />
-          </div>
-          <p className="text-2xl font-bold text-white mt-2">
-            {summary ? summary.templates : 0}
-          </p>
-        </div>
-
-        {/* Datasets */}
-        <div className="p-4 rounded-2xl bg-surface-card border border-surface-border shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Datasets</span>
-            <FolderPlus className="w-4 h-4 text-emerald-400" />
-          </div>
-          <p className="text-2xl font-bold text-white mt-2">
-            {summary ? summary.datasets : 0}
-          </p>
-        </div>
-
-        {/* Certificates */}
-        <div className="p-4 rounded-2xl bg-surface-card border border-surface-border shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Certificates</span>
-            <Award className="w-4 h-4 text-indigo-300" />
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-indigo-300 mt-2">
-              {summary ? summary.certificates : 0}
-            </p>
-            <span className="text-[10px] text-slate-400">
-              {summary ? summary.valid_certificates : 0} active
-            </span>
-          </div>
-        </div>
-
-        {/* Emails Sent */}
-        <div className="p-4 rounded-2xl bg-surface-card border border-surface-border shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Emails Sent</span>
-            <Mail className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-emerald-300 mt-2">
-              {summary ? summary.emails_sent : 0}
-            </p>
-            <span className="text-[10px] text-slate-400">
-              {summary ? `${summary.email_delivery_rate}% rate` : '0%'}
-            </span>
-          </div>
-        </div>
-
-        {/* Verifications */}
-        <div className="p-4 rounded-2xl bg-surface-card border border-surface-border shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Verifications</span>
-            <ShieldCheck className="w-4 h-4 text-cyan-400" />
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-cyan-300 mt-2">
-              {summary ? summary.verification_attempts : 0}
-            </p>
-            <span className="text-[10px] text-emerald-400">
-              {summary ? `${summary.successful_verifications} valid` : '0'}
-            </span>
-          </div>
-        </div>
+        <CFKpiCard
+          title="Projects"
+          value={summary ? summary.projects : projects.length}
+          icon={FolderPlus}
+          accentColor="indigo"
+          loading={analyticsLoading && !summary}
+        />
+        <CFKpiCard
+          title="Templates"
+          value={summary ? summary.templates : 0}
+          icon={Layers}
+          accentColor="purple"
+          loading={analyticsLoading && !summary}
+        />
+        <CFKpiCard
+          title="Datasets"
+          value={summary ? summary.datasets : 0}
+          icon={FolderPlus}
+          accentColor="emerald"
+          loading={analyticsLoading && !summary}
+        />
+        <CFKpiCard
+          title="Certificates"
+          value={summary ? summary.certificates : 0}
+          subtitle={`${summary?.valid_certificates || 0} active`}
+          icon={Award}
+          accentColor="indigo"
+          loading={analyticsLoading && !summary}
+        />
+        <CFKpiCard
+          title="Emails Sent"
+          value={summary ? summary.emails_sent : 0}
+          subtitle={summary ? `${summary.email_delivery_rate}% delivery` : '0%'}
+          icon={Mail}
+          accentColor="emerald"
+          loading={analyticsLoading && !summary}
+        />
+        <CFKpiCard
+          title="Verifications"
+          value={summary ? summary.verification_attempts : 0}
+          subtitle={`${summary?.successful_verifications || 0} valid`}
+          icon={ShieldCheck}
+          accentColor="cyan"
+          loading={analyticsLoading && !summary}
+        />
       </div>
 
-      {/* TREND RESOLUTION SELECTOR */}
-      <div className="flex items-center justify-between bg-surface-card p-3 rounded-2xl border border-surface-border">
+      {/* TIME SERIES RESOLUTION SELECTOR */}
+      <CFCard className="p-3 flex items-center justify-between">
         <div className="flex items-center space-x-2 text-xs text-slate-300">
           <TrendingUp className="w-4 h-4 text-brand-secondary" />
-          <span className="font-semibold">Time Series Resolution:</span>
+          <span className="font-semibold">Analytics Interval Resolution:</span>
         </div>
         <div className="flex items-center space-x-1.5">
           {['daily', 'weekly', 'monthly'].map((intvl) => (
             <button
               key={intvl}
               onClick={() => setTrendInterval(intvl)}
-              className={`px-3 py-1 rounded-xl text-xs font-medium capitalize transition-all ${
+              className={`px-3 py-1 rounded-cf-sm text-xs font-semibold capitalize transition-all duration-180 cursor-pointer ${
                 trendInterval === intvl
-                  ? 'bg-brand-primary text-white font-semibold shadow-sm'
-                  : 'bg-surface-app text-slate-400 hover:text-slate-200'
+                  ? 'bg-gradient-to-r from-brand-primary to-brand-hover text-white shadow-sm'
+                  : 'bg-surface-elevated/50 text-slate-400 hover:text-slate-100'
               }`}
             >
               {intvl}
             </button>
           ))}
         </div>
-      </div>
+      </CFCard>
 
-      {/* CHARTS GRID (Certificates & Emails Trends) */}
+      {/* CHARTS 2-COL GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Certificate Generation Chart */}
-        <div className="p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+        {/* Certificate Trend */}
+        <CFCard className="p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-white">Certificates Generated</h3>
-              <p className="text-[11px] text-slate-400">Creation timeline across projects</p>
+              <h3 className="text-sm font-bold text-white tracking-tight">Certificates Generated</h3>
+              <p className="text-[11px] text-slate-400">Creation timeline across active projects</p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+            <CFBadge variant="brand" size="sm">
               {certTrend?.total || 0} Total
-            </span>
+            </CFBadge>
           </div>
           <TimeSeriesAreaChart
             data={certTrend?.points || []}
@@ -385,18 +354,18 @@ export const DashboardPage: React.FC = () => {
             gradientId="dashCertGrad"
             label="Certificates"
           />
-        </div>
+        </CFCard>
 
-        {/* Email Delivery Chart */}
-        <div className="p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+        {/* Email Trend */}
+        <CFCard className="p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-white">Email Deliveries</h3>
-              <p className="text-[11px] text-slate-400">Bulk delivery volume over time</p>
+              <h3 className="text-sm font-bold text-white tracking-tight">Email Deliveries</h3>
+              <p className="text-[11px] text-slate-400">Bulk delivery volume timeline</p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+            <CFBadge variant="success" size="sm">
               {emailTrend?.total || 0} Sent
-            </span>
+            </CFBadge>
           </div>
           <TimeSeriesAreaChart
             data={emailTrend?.points || []}
@@ -404,18 +373,18 @@ export const DashboardPage: React.FC = () => {
             gradientId="dashEmailGrad"
             label="Emails Sent"
           />
-        </div>
+        </CFCard>
       </div>
 
       {/* BREAKDOWN & RECENT ACTIVITY GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Public Verifications & Status */}
-        <div className="p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4">
+        {/* Verification Activity */}
+        <CFCard className="p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white">Verification Activity</h3>
-            <span className="text-[11px] text-cyan-400 font-semibold">
-              {summary?.verification_attempts || 0} total
-            </span>
+            <h3 className="text-sm font-bold text-white tracking-tight">Verification Status</h3>
+            <CFBadge variant="info" size="sm">
+              {summary?.verification_attempts || 0} Total
+            </CFBadge>
           </div>
           <StatusBreakdownDonut
             items={[
@@ -433,17 +402,19 @@ export const DashboardPage: React.FC = () => {
               label="Verifications"
             />
           </div>
-        </div>
+        </CFCard>
 
-        {/* Global Recent Activity Feed */}
-        <div className="lg:col-span-2 p-6 rounded-2xl bg-surface-card border border-surface-border space-y-4 flex flex-col justify-between">
+        {/* Recent Activity Stream */}
+        <CFCard className="lg:col-span-2 p-6 space-y-4 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between mb-3">
               <div>
-                <h3 className="text-sm font-bold text-white">Recent System Activity</h3>
-                <p className="text-[11px] text-slate-400">Latest operations across all projects</p>
+                <h3 className="text-sm font-bold text-white tracking-tight">Recent Activity Stream</h3>
+                <p className="text-[11px] text-slate-400">Audit trail events across projects</p>
               </div>
-              <span className="text-xs text-slate-400">{recentActivities.length} events</span>
+              <CFBadge variant="neutral" size="sm">
+                {recentActivities.length} Events
+              </CFBadge>
             </div>
 
             {recentActivities.length === 0 ? (
@@ -451,11 +422,11 @@ export const DashboardPage: React.FC = () => {
                 No recent activity logged yet.
               </div>
             ) : (
-              <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
                 {recentActivities.map((act) => (
                   <div
                     key={act.id}
-                    className="p-3 rounded-xl bg-surface-app/70 border border-surface-border/70 flex items-start justify-between gap-3 text-xs"
+                    className="p-3 rounded-cf-md bg-surface-elevated/40 border border-surface-border/70 flex items-start justify-between gap-3 text-xs hover:border-white/20 transition-colors"
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center space-x-2">
@@ -465,13 +436,13 @@ export const DashboardPage: React.FC = () => {
                             • {act.project_name}
                           </span>
                         )}
-                        <span className="text-[10px] uppercase px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                        <span className="text-[10px] uppercase px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">
                           {act.entity_type}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-400">{act.description}</p>
                     </div>
-                    <span className="text-[10px] text-slate-500 whitespace-nowrap">
+                    <span className="text-[10px] text-slate-500 whitespace-nowrap font-mono">
                       {formatActivityDate(act.created_at)}
                     </span>
                   </div>
@@ -479,15 +450,15 @@ export const DashboardPage: React.FC = () => {
               </div>
             )}
           </div>
-        </div>
+        </CFCard>
       </div>
 
-      {/* PROJECTS SECTION */}
+      {/* PROJECTS MANAGEMENT SECTION */}
       <div className="space-y-4 pt-4 border-t border-surface-border/60">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-white tracking-tight">Your Projects</h2>
-            <p className="text-xs text-slate-400">Select a project to manage certificates, templates, and analytics.</p>
+            <h2 className="text-xl font-bold text-white tracking-tight font-sans">Your Projects</h2>
+            <p className="text-xs text-slate-400">Select a project to access templates, recipients, and generation workflows.</p>
           </div>
 
           <div className="relative w-full sm:w-80">
@@ -496,94 +467,90 @@ export const DashboardPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search projects..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-card border border-surface-border text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
+              placeholder="Search projects by name..."
+              className="w-full pl-10 pr-4 py-2 rounded-cf-md cf-glass-input text-xs text-slate-100 placeholder-slate-500"
             />
           </div>
         </div>
 
-        {/* Loading State */}
+        {/* Loading Skeletons */}
         {projectsLoading && (
-          <div className="flex flex-col items-center justify-center py-16 space-y-3">
-            <Loader2 className="w-8 h-8 text-brand-primary animate-spin" />
-            <p className="text-xs text-slate-400">Loading your projects...</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <CFSkeleton variant="card" />
+            <CFSkeleton variant="card" />
+            <CFSkeleton variant="card" />
           </div>
         )}
 
         {/* Error State */}
         {!projectsLoading && projectsError && (
-          <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center space-y-3">
+          <div className="p-6 rounded-cf-lg bg-rose-500/10 border border-rose-500/30 text-center space-y-3">
             <AlertTriangle className="w-8 h-8 text-rose-400 mx-auto" />
             <p className="text-sm text-rose-300 font-medium">{projectsError}</p>
-            <button
-              onClick={loadProjects}
-              className="px-4 py-2 rounded-xl bg-surface-elevated hover:bg-slate-600 text-slate-200 text-xs font-semibold transition-colors"
-            >
+            <CFButton variant="secondary" size="sm" onClick={loadProjects}>
               Try Again
-            </button>
+            </CFButton>
           </div>
         )}
 
         {/* Empty State */}
         {!projectsLoading && !projectsError && projects.length === 0 && (
-          <div className="p-12 rounded-2xl bg-surface-card border border-surface-border text-center space-y-4 max-w-lg mx-auto shadow-xl">
-            <div className="w-14 h-14 rounded-2xl bg-brand-primary/10 border border-brand-primary/20 flex items-center justify-center text-brand-primary mx-auto">
-              <FolderPlus className="w-7 h-7" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-white">No projects yet</h3>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                Create your first certificate project to start designing templates and uploading recipient batches.
-              </p>
-            </div>
-            <button
-              onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-hover text-white text-xs font-semibold shadow-lg shadow-brand-primary/25 transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create First Project</span>
-            </button>
-          </div>
+          <CFEmptyState
+            icon={FolderPlus}
+            title="No projects yet"
+            description="Create your first certificate project to start designing visual templates and uploading recipient spreadsheets."
+            action={
+              <CFButton
+                variant="primary"
+                onClick={() => setIsCreateOpen(true)}
+                icon={<Plus className="w-4 h-4" />}
+              >
+                Create First Project
+              </CFButton>
+            }
+          />
         )}
 
         {/* Filtered Empty State */}
         {!projectsLoading && !projectsError && projects.length > 0 && filteredProjects.length === 0 && (
-          <div className="p-8 rounded-2xl bg-surface-card border border-surface-border text-center text-xs text-slate-400 space-y-2">
+          <div className="p-8 rounded-cf-lg cf-glass text-center text-xs text-slate-400 space-y-2">
             <p>No projects match your search "{searchQuery}".</p>
             <button
               onClick={() => setSearchQuery('')}
-              className="text-brand-secondary hover:underline font-semibold"
+              className="text-brand-secondary hover:underline font-semibold cursor-pointer"
             >
               Clear Search
             </button>
           </div>
         )}
 
-        {/* Project Cards Grid */}
+        {/* Project 3D Tilt Cards Grid */}
         {!projectsLoading && !projectsError && filteredProjects.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProjects.map((project) => (
-              <div
+              <CFCard
                 key={project.id}
-                className="p-6 rounded-2xl bg-surface-card border border-surface-border hover:border-slate-600 shadow-lg hover:shadow-black/30 transition-all flex flex-col justify-between space-y-4 group"
+                enableTilt
+                glowOnHover
+                className="p-6 flex flex-col justify-between space-y-4 group hover:border-brand-primary/40"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-base font-bold text-white group-hover:text-brand-secondary transition-colors line-clamp-1">
+                    <h3 className="text-base font-bold text-white group-hover:text-brand-light transition-colors line-clamp-1">
                       {project.name}
                     </h3>
-                    <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-300 border border-slate-600">
+                    <CFBadge variant="neutral" size="sm">
                       {project.status}
-                    </span>
+                    </CFBadge>
                   </div>
 
-                  <p className="text-xs text-slate-400 line-clamp-2 min-h-[32px]">
+                  <p className="text-xs text-slate-400 line-clamp-2 min-h-[32px] leading-relaxed">
                     {project.description || 'No description provided.'}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-surface-border/60 flex items-center justify-between text-xs text-slate-400">
-                  <div className="flex items-center space-x-1 text-[11px]">
+                <div className="pt-3 border-t border-surface-border flex items-center justify-between text-xs text-slate-400">
+                  <div className="flex items-center space-x-1.5 text-[11px]">
                     <Calendar className="w-3.5 h-3.5 text-slate-500" />
                     <span>{formatDate(project.updated_at)}</span>
                   </div>
@@ -591,8 +558,8 @@ export const DashboardPage: React.FC = () => {
                   <div className="flex items-center space-x-1.5">
                     <button
                       onClick={() => navigate(`/projects/${project.id}/analytics`)}
-                      title="View Project Analytics"
-                      className="p-1.5 rounded-lg bg-surface-elevated/60 hover:bg-slate-700 text-slate-300 hover:text-indigo-300 transition-colors"
+                      title="Project Analytics"
+                      className="p-2 rounded-cf-sm bg-surface-elevated/70 hover:bg-slate-700 text-slate-300 hover:text-indigo-300 transition-colors cursor-pointer"
                     >
                       <BarChart2 className="w-3.5 h-3.5" />
                     </button>
@@ -603,204 +570,154 @@ export const DashboardPage: React.FC = () => {
                         setEditDesc(project.description || '');
                         setUpdateError(null);
                       }}
-                      title="Rename / Edit Details"
-                      className="p-1.5 rounded-lg bg-surface-elevated/60 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                      title="Rename / Edit"
+                      className="p-2 rounded-cf-sm bg-surface-elevated/70 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setDeletingProject(project)}
                       title="Delete Project"
-                      className="p-1.5 rounded-lg bg-surface-elevated/60 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition-colors"
+                      className="p-2 rounded-cf-sm bg-surface-elevated/70 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
-                    <button
+                    <CFButton
+                      variant="primary"
+                      size="sm"
                       onClick={() => navigate(`/projects/${project.id}/templates`)}
-                      className="flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-brand-primary/20 hover:bg-brand-primary text-indigo-300 hover:text-white text-xs font-semibold border border-brand-primary/40 transition-all"
+                      icon={<ArrowRight className="w-3.5 h-3.5" />}
                     >
-                      <span>Open</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </button>
+                      Open
+                    </CFButton>
                   </div>
                 </div>
-              </div>
+              </CFCard>
             ))}
           </div>
         )}
       </div>
 
       {/* CREATE PROJECT MODAL */}
-      {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md p-6 rounded-2xl bg-surface-card border border-surface-border shadow-2xl space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Create New Project</h3>
-              <button
-                onClick={() => setIsCreateOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {createError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
-                {createError}
-              </div>
-            )}
-
-            <form onSubmit={handleCreateProject} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-300">Project Name *</label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={newProjectName}
-                  onChange={(e) => setNewProjectName(e.target.value)}
-                  placeholder="e.g. Python Workshop Certificates 2026"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-app border border-surface-border text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-300">Description (Optional)</label>
-                <textarea
-                  rows={3}
-                  value={newProjectDesc}
-                  onChange={(e) => setNewProjectDesc(e.target.value)}
-                  placeholder="Brief notes on certificate criteria or event details..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-app border border-surface-border text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary resize-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end space-x-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-elevated hover:bg-slate-700 text-xs font-medium text-slate-300 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="px-5 py-2 rounded-xl bg-brand-primary hover:bg-brand-hover text-white text-xs font-semibold shadow-md shadow-brand-primary/25 transition-all flex items-center space-x-2 disabled:opacity-60"
-                >
-                  {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{creating ? 'Creating...' : 'Create Project'}</span>
-                </button>
-              </div>
-            </form>
+      <CFModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        title="Create New Project"
+        subtitle="Establish a new workspace for certificate templates and batch distributions."
+      >
+        {createError && (
+          <div className="p-3 rounded-cf-md bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 mb-4">
+            {createError}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* RENAME / EDIT PROJECT MODAL */}
-      {editingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md p-6 rounded-2xl bg-surface-card border border-surface-border shadow-2xl space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Edit Project Details</h3>
-              <button
-                onClick={() => setEditingProject(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {updateError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
-                {updateError}
-              </div>
-            )}
-
-            <form onSubmit={handleUpdateProject} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-300">Project Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-app border border-surface-border text-xs text-slate-100 focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-300">Description</label>
-                <textarea
-                  rows={3}
-                  value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-app border border-surface-border text-xs text-slate-100 focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary resize-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end space-x-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setEditingProject(null)}
-                  className="px-4 py-2 rounded-xl bg-surface-elevated hover:bg-slate-700 text-xs font-medium text-slate-300 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={updating}
-                  className="px-5 py-2 rounded-xl bg-brand-primary hover:bg-brand-hover text-white text-xs font-semibold shadow-md shadow-brand-primary/25 transition-all flex items-center space-x-2 disabled:opacity-60"
-                >
-                  {updating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{updating ? 'Saving...' : 'Save Changes'}</span>
-                </button>
-              </div>
-            </form>
+        <form onSubmit={handleCreateProject} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-300">Project Name *</label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={newProjectName}
+              onChange={(e) => setNewProjectName(e.target.value)}
+              placeholder="e.g. AI Symposium 2026 Certificates"
+              className="w-full px-3.5 py-2.5 rounded-cf-md cf-glass-input text-xs text-slate-100 placeholder-slate-500"
+            />
           </div>
-        </div>
-      )}
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-300">Description (Optional)</label>
+            <textarea
+              rows={3}
+              value={newProjectDesc}
+              onChange={(e) => setNewProjectDesc(e.target.value)}
+              placeholder="Notes on issuing authority, event criteria, or dates..."
+              className="w-full px-3.5 py-2.5 rounded-cf-md cf-glass-input text-xs text-slate-100 placeholder-slate-500 resize-none"
+            />
+          </div>
+
+          <div className="flex items-center justify-end space-x-3 pt-3">
+            <CFButton variant="ghost" size="sm" type="button" onClick={() => setIsCreateOpen(false)}>
+              Cancel
+            </CFButton>
+            <CFButton variant="primary" size="sm" type="submit" loading={creating}>
+              Create Project
+            </CFButton>
+          </div>
+        </form>
+      </CFModal>
+
+      {/* EDIT PROJECT MODAL */}
+      <CFModal
+        isOpen={!!editingProject}
+        onClose={() => setEditingProject(null)}
+        title="Edit Project Details"
+        subtitle="Update project title and description metadata."
+      >
+        {updateError && (
+          <div className="p-3 rounded-cf-md bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 mb-4">
+            {updateError}
+          </div>
+        )}
+
+        <form onSubmit={handleUpdateProject} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-300">Project Name *</label>
+            <input
+              type="text"
+              required
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-cf-md cf-glass-input text-xs text-slate-100"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-300">Description</label>
+            <textarea
+              rows={3}
+              value={editDesc}
+              onChange={(e) => setEditDesc(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-cf-md cf-glass-input text-xs text-slate-100 resize-none"
+            />
+          </div>
+
+          <div className="flex items-center justify-end space-x-3 pt-3">
+            <CFButton variant="ghost" size="sm" type="button" onClick={() => setEditingProject(null)}>
+              Cancel
+            </CFButton>
+            <CFButton variant="primary" size="sm" type="submit" loading={updating}>
+              Save Changes
+            </CFButton>
+          </div>
+        </form>
+      </CFModal>
 
       {/* DELETE CONFIRMATION MODAL */}
-      {deletingProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md p-6 rounded-2xl bg-surface-card border border-rose-500/40 shadow-2xl space-y-4">
-            <div className="flex items-center space-x-3 text-rose-400">
-              <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
-                <AlertTriangle className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-white">Delete Project</h3>
-                <p className="text-xs text-slate-400">This action cannot be undone.</p>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Are you sure you want to permanently delete{' '}
-              <strong className="text-white font-semibold">"{deletingProject.name}"</strong>? All associated certificate metadata will be removed.
+      <CFModal
+        isOpen={!!deletingProject}
+        onClose={() => setDeletingProject(null)}
+        title="Delete Project"
+        subtitle="This action cannot be undone."
+      >
+        <div className="space-y-4">
+          <div className="p-4 rounded-cf-md bg-rose-500/10 border border-rose-500/20 text-rose-300 flex items-start space-x-3">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0 text-rose-400 mt-0.5" />
+            <p className="text-xs leading-relaxed">
+              Are you sure you want to permanently delete <strong className="text-white font-semibold">"{deletingProject?.name}"</strong>? All associated templates, datasets, and generated certificates will be deleted.
             </p>
+          </div>
 
-            <div className="flex items-center justify-end space-x-3 pt-3">
-              <button
-                type="button"
-                onClick={() => setDeletingProject(null)}
-                className="px-4 py-2 rounded-xl bg-surface-elevated hover:bg-slate-700 text-xs font-medium text-slate-300 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteProject}
-                disabled={deleting}
-                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-md shadow-rose-600/25 transition-all flex items-center space-x-2 disabled:opacity-60"
-              >
-                {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{deleting ? 'Deleting...' : 'Delete Project'}</span>
-              </button>
-            </div>
+          <div className="flex items-center justify-end space-x-3 pt-2">
+            <CFButton variant="ghost" size="sm" onClick={() => setDeletingProject(null)}>
+              Cancel
+            </CFButton>
+            <CFButton variant="danger" size="sm" onClick={handleDeleteProject} loading={deleting}>
+              Delete Permanently
+            </CFButton>
           </div>
         </div>
-      )}
+      </CFModal>
     </div>
   );
 };
