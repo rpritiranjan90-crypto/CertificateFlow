@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any
 import jwt
 from argon2 import PasswordHasher, Type
-from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHashError
+from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHash
 
 from app.core.config import settings
 from app.core.logging import logger
@@ -31,7 +31,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verifies a plaintext password against an Argon2id hash."""
     try:
         return ph.verify(hashed_password, plain_password)
-    except (VerifyMismatchError, VerificationError, InvalidHashError):
+    except (VerifyMismatchError, VerificationError, InvalidHash):
         return False
     except Exception as exc:
         logger.error(f"Unexpected error during password verification: {str(exc)}")
