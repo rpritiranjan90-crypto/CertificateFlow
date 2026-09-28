@@ -102,6 +102,12 @@ storage/**/*
 # Logs
 logs/
 *.log
+# SQLite / Local Databases
+*.db
+*.sqlite
+*.sqlite3
+
 # Production environment secrets
 .env.production
 .env.production.*
+

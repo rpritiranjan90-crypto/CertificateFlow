@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import declarative_base
+from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 from app.core.logging import logger
@@ -15,15 +16,19 @@ from app.core.logging import logger
 # Base class for SQLAlchemy models (models will be defined in Phase 2+)
 Base = declarative_base()
 
-from sqlalchemy.pool import NullPool
+
+engine_kwargs = {"echo": False, "future": True}
+if "sqlite" in settings.DATABASE_URL:
+    engine_kwargs["connect_args"] = {"check_same_thread": False}
+else:
+    engine_kwargs["poolclass"] = NullPool
 
 # Configure Async Engine
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=False,
-    future=True,
-    poolclass=NullPool,
+    **engine_kwargs,
 )
+
 
 # Async session factory
 AsyncSessionLocal = async_sessionmaker(

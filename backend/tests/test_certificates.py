@@ -498,8 +498,10 @@ async def test_project_cascade_deletes_certificates_and_jobs():
         assert del_proj_res.status_code in {200, 204}
 
         # Verify DB cascade
+        project_uuid = uuid.UUID(project_id)
         async with AsyncSessionLocal() as session:
-            certs = (await session.execute(select(Certificate).where(Certificate.project_id == project_id))).scalars().all()
-            jobs = (await session.execute(select(GenerationJob).where(GenerationJob.project_id == project_id))).scalars().all()
+            certs = (await session.execute(select(Certificate).where(Certificate.project_id == project_uuid))).scalars().all()
+            jobs = (await session.execute(select(GenerationJob).where(GenerationJob.project_id == project_uuid))).scalars().all()
             assert len(certs) == 0
             assert len(jobs) == 0
+

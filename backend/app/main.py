@@ -28,8 +28,23 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info(f"Validating startup environment for {settings.APP_NAME} ({settings.ENVIRONMENT})...")
     validate_environment()
     logger.info(f"Starting {settings.APP_NAME} in {settings.ENVIRONMENT} mode [debug={settings.DEBUG}]...")
+    
+    # Initialize tables if SQLite or local development
+    try:
+        from app.core.database import Base, engine
+        import app.models  # Register models
+        from sqlalchemy import text
+        async with engine.begin() as conn:
+            if "sqlite" in settings.DATABASE_URL:
+                await conn.execute(text("PRAGMA foreign_keys = ON;"))
+            await conn.run_sync(Base.metadata.create_all)
+        logger.info("Database schema validated and ready.")
+    except Exception as exc:
+        logger.warning(f"Database schema auto-creation skipped or failed: {exc}")
+
     yield
     logger.info(f"Shutting down {settings.APP_NAME}...")
+
 
 
 app = FastAPI(
