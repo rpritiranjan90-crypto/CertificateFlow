@@ -7,6 +7,7 @@ class ServiceHealth(BaseModel):
     status: str = Field(..., description="Service connection status (connected/disconnected/ready/unwritable)")
     latency_ms: Optional[float] = Field(None, description="Response latency in milliseconds")
     error: Optional[str] = Field(None, description="Error message if disconnected")
+    mode: Optional[str] = Field(None, description="Optional connection mode or fallback indicator")
 
 
 class LivenessResponse(BaseModel):

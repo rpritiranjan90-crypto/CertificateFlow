@@ -35,10 +35,23 @@ class Settings(BaseSettings):
 
     # Database Configuration
     DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/certificateflow"
+    DATABASE_FALLBACK_SQLITE: bool = True
     DB_POOL_SIZE: int = 20
     DB_MAX_OVERFLOW: int = 10
     DB_POOL_TIMEOUT: float = 30.0
     DB_POOL_RECYCLE: int = 1800
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def assemble_database_url(cls, v: str) -> str:
+        if isinstance(v, str):
+            v_stripped = v.strip()
+            if v_stripped.startswith("postgres://"):
+                return v_stripped.replace("postgres://", "postgresql+asyncpg://", 1)
+            elif v_stripped.startswith("postgresql://") and "+asyncpg" not in v_stripped:
+                return v_stripped.replace("postgresql://", "postgresql+asyncpg://", 1)
+            return v_stripped
+        return v
 
     # Redis Queue Configuration
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -48,6 +61,7 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",
+        "https://certificateflow.pages.dev",
     ]
     CORS_ALLOWED_METHODS: List[str] = ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"]
     CORS_ALLOWED_HEADERS: List[str] = ["*"]
