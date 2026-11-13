@@ -11,6 +11,7 @@ export const getAccessToken = (): string | null => {
 
 interface FetchOptions extends RequestInit {
   retryOn401?: boolean;
+  retryCount?: number;
 }
 
 export async function fetchApi<T = any>(
@@ -64,6 +65,16 @@ export async function fetchApi<T = any>(
     } catch {
       setAccessToken(null);
     }
+  }
+
+  // Handle 429 (Render cold-start wake-up) or 503 with automatic transparent retry
+  if (
+    (response.status === 429 || response.status === 503) &&
+    (options.retryCount ?? 0) < 3
+  ) {
+    const nextRetry = (options.retryCount ?? 0) + 1;
+    await new Promise((resolve) => setTimeout(resolve, nextRetry * 2500));
+    return fetchApi<T>(endpoint, { ...options, retryCount: nextRetry });
   }
 
   if (!response.ok) {
