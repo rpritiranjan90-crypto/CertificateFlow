@@ -26,6 +26,7 @@ from app.models.session import RefreshSession
 from app.schemas.user import (
     UserRegisterRequest,
     UserLoginRequest,
+    UserResetPasswordRequest,
     UserResponse,
     TokenResponse,
 )
@@ -168,6 +169,32 @@ async def login(
         token_type="bearer",
         user=UserResponse.model_validate(user),
     )
+
+
+@router.post(
+    "/reset-password",
+    status_code=status.HTTP_200_OK,
+    summary="Reset user password",
+    description="Updates password for an existing account with Argon2id hashing.",
+)
+async def reset_password(
+    request: Request,
+    payload: UserResetPasswordRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    await check_rate_limit(request, max_requests=10, window_seconds=60, action_key="reset_password")
+    
+    query = select(User).where(User.email == payload.email)
+    result = await db.execute(query)
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No account found with this email address.",
+        )
+    user.password_hash = hash_password(payload.new_password)
+    await db.commit()
+    return {"message": "Password updated successfully. You can now log in with your new password."}
 
 
 @router.post(
