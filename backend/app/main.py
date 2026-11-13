@@ -74,8 +74,9 @@ app.add_exception_handler(Exception, generic_exception_handler)
 
 
 # Root-level health endpoint (Alias for /api/v1/health)
-@app.get(
+@app.api_route(
     "/health",
+    methods=["GET", "HEAD"],
     tags=["Health"],
     summary="Root Health Check",
     include_in_schema=True,

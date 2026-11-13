@@ -41,8 +41,9 @@ def _check_storage_writeability() -> Dict[str, Any]:
         }
 
 
-@router.get(
+@router.api_route(
     "/health/live",
+    methods=["GET", "HEAD"],
     response_model=LivenessResponse,
     status_code=status.HTTP_200_OK,
     summary="Liveness Probe",
@@ -55,8 +56,9 @@ async def get_liveness() -> LivenessResponse:
     )
 
 
-@router.get(
+@router.api_route(
     "/health/ready",
+    methods=["GET", "HEAD"],
     response_model=ReadinessResponse,
     status_code=status.HTTP_200_OK,
     summary="Readiness Probe",
@@ -81,8 +83,9 @@ async def get_readiness(response: Response) -> ReadinessResponse:
     )
 
 
-@router.get(
+@router.api_route(
     "/health",
+    methods=["GET", "HEAD"],
     response_model=HealthResponse,
     status_code=status.HTTP_200_OK,
     summary="System Health & Connectivity Check",
