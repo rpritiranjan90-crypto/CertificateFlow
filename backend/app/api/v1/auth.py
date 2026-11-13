@@ -46,7 +46,7 @@ async def register(
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
     # 1. Rate Limiting Check
-    await check_rate_limit(request, max_requests=10, window_seconds=60, action_key="register")
+    await check_rate_limit(request, max_requests=25, window_seconds=60, action_key="register")
 
     # 2. Check if user already exists
     existing_query = select(User).where(User.email == payload.email)
@@ -116,7 +116,7 @@ async def login(
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
     # 1. Rate Limiting Check
-    await check_rate_limit(request, max_requests=10, window_seconds=60, action_key="login")
+    await check_rate_limit(request, max_requests=25, window_seconds=60, action_key="login")
 
     # 2. Query user by normalized email
     query = select(User).where(User.email == payload.email)

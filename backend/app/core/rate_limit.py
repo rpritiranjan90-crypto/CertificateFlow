@@ -27,12 +27,14 @@ async def check_rate_limit(
     if settings.TESTING and not force_in_tests:
         return
 
-    # Extract client IP address securely
+    # Extract client IP address securely (support Cloudflare & proxies)
     client_ip = "127.0.0.1"
-    if request.client and request.client.host:
-        client_ip = request.client.host
-    if "x-forwarded-for" in request.headers:
+    if "cf-connecting-ip" in request.headers:
+        client_ip = request.headers["cf-connecting-ip"].strip()
+    elif "x-forwarded-for" in request.headers:
         client_ip = request.headers["x-forwarded-for"].split(",")[0].strip()
+    elif request.client and request.client.host:
+        client_ip = request.client.host
 
     rate_limit_key = f"ratelimit:{action_key}:{client_ip}"
     now = time.time()

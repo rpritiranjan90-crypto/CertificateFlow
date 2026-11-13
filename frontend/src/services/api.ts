@@ -88,7 +88,7 @@ export async function fetchApi<T = any>(
       } else if (response.status === 409) {
         errorDetail = 'A conflicting resource already exists.';
       } else if (response.status === 429) {
-        errorDetail = 'Too many requests. Please wait a moment before trying again.';
+        errorDetail = 'Server is waking up from sleep or rate limit reached. Please wait 15 seconds and try again.';
       } else if (response.status >= 500) {
         errorDetail = 'A server error occurred. Please try again later.';
       } else {
