@@ -67,9 +67,12 @@ export async function fetchApi<T = any>(
     }
   }
 
-  // Handle 429 (Render cold-start wake-up) or 503 with automatic transparent retry
+  // Handle Render cold-start wake-up (503 or hibernate-rate-limited 429) without amplifying real 429 rate limits
+  const isRenderColdStart =
+    response.status === 429 &&
+    response.headers.get('x-render-routing') === 'hibernate-rate-limited';
   if (
-    (response.status === 429 || response.status === 503) &&
+    (isRenderColdStart || response.status === 503) &&
     (options.retryCount ?? 0) < 3
   ) {
     const nextRetry = (options.retryCount ?? 0) + 1;

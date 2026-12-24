@@ -67,6 +67,18 @@ export const onRequest = async (context: PagesFunctionContext): Promise<Response
         { status: 503, headers: { 'Content-Type': 'application/json' } }
       );
     }
+    if (
+      response.status === 429 &&
+      response.headers.get('x-render-routing') === 'hibernate-rate-limited'
+    ) {
+      return new Response(
+        JSON.stringify({
+          detail: 'The backend server is currently waking up from sleep. Please wait 15 seconds and try again.',
+          error: { code: 'SERVER_WAKING_UP', message: 'Backend is starting up.' },
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
   }
 
   return response;

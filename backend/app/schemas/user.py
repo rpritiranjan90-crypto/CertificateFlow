@@ -38,18 +38,6 @@ class UserLoginRequest(BaseModel):
         return v
 
 
-class UserResetPasswordRequest(BaseModel):
-    email: EmailStr = Field(..., description="User email address")
-    new_password: str = Field(..., min_length=8, max_length=128, description="New Password (min 8 chars)")
-
-    @field_validator("email", mode="before")
-    @classmethod
-    def normalize_email(cls, v: str) -> str:
-        if isinstance(v, str):
-            return v.strip().lower()
-        return v
-
-
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
